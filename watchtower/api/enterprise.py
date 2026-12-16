@@ -23,7 +23,7 @@ from typing import List, Optional
 import uuid as uuid_module
 from uuid import UUID
 from datetime import datetime, timezone
-import requests
+from watchtower._lazy_requests import requests  # lazy: ~19 MB not loaded until used
 
 from watchtower.database import (
     get_db, Organization, User, GitHubConnection, TeamMember, OrgNode, InstallationClaim,

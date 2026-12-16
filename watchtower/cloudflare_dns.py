@@ -23,7 +23,7 @@ import logging
 from dataclasses import dataclass
 from typing import Optional
 
-import requests
+from watchtower._lazy_requests import requests  # lazy: ~19 MB not loaded until used
 
 logger = logging.getLogger(__name__)
 

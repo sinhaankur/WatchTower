@@ -29,7 +29,7 @@ from datetime import datetime, timezone
 from typing import List, Optional
 from uuid import UUID
 
-import requests
+from watchtower._lazy_requests import requests  # lazy: ~19 MB not loaded until used
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
