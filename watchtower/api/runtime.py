@@ -19,7 +19,7 @@ from typing import Any, List, Optional
 import io
 import tarfile
 
-import requests
+from watchtower._lazy_requests import requests  # lazy: ~19 MB not loaded until used
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
