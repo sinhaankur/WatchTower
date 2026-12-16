@@ -1,0 +1,51 @@
+# Flatpak manifest for WatchTower (Flathub submission).
+#
+# STATUS: manifest is submittable, but WatchTower is NOT yet functional inside
+# the sandbox — see flatpak/README.md. The app spawns host tools (podman, ssh,
+# git, rsync, tailscale); inside Flatpak those must be routed through
+# `flatpak-spawn --host`, which is a backend code change not yet done. Do NOT
+# submit to Flathub until that lands, or users get an app that installs but
+# can't run a container.
+#
+# App ID uses the io.github.<owner>.<Repo> convention Flathub requires for
+# projects hosted on GitHub Pages.
+app-id: io.github.sinhaankur.WatchTower
+runtime: org.freedesktop.Platform
+runtime-version: '24.08'
+sdk: org.freedesktop.Sdk
+base: org.electronjs.Electron2.BaseApp
+base-version: '24.08'
+command: watchtower
+
+finish-args:
+  # GUI
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --share=ipc
+  - --device=dri
+  # WatchTower serves its own API on localhost and talks to GitHub / registries
+  # / the user's Tailscale tailnet.
+  - --share=network
+  # The whole point: drive host-installed podman/ssh/git/rsync/tailscale. The
+  # Flatpak portal lets the sandboxed app run host commands via flatpak-spawn.
+  # This permission is inert until the backend actually calls through it
+  # (see flatpak/README.md).
+  - --talk-name=org.freedesktop.Flatpak
+  # Persist ~/.watchtower (DB, secret key, logs) across updates.
+  - --persist=.watchtower
+
+modules:
+  - name: watchtower
+    buildsystem: simple
+    build-commands:
+      # Placeholder: the real build unpacks the electron-builder Linux
+      # artifact (or builds from source with the bundled Python). Flathub
+      # requires pinned, hash-verified sources — fill `sources:` with the
+      # tagged release tarball + its sha256 at submission time.
+      - echo "See flatpak/README.md — build wiring is intentionally not"
+      - echo "finished until flatpak-spawn host routing lands in the backend."
+      - 'false'
+    sources:
+      - type: git
+        url: https://github.com/sinhaankur/WatchTower.git
+        tag: v2.2.3

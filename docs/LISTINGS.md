@@ -66,6 +66,34 @@ under a publisher account. Marketplace listing needs: publisher display name,
 (deploy, self-hosted, podman), and a README with screenshots — the extension
 README becomes the listing page.
 
+## winget (Windows Package Manager — the Windows "app store")
+
+`winget install WatchTower` once this lands. The NSIS `.exe` already ships every
+release, so this is distribution with no extra build. Automated by
+`.github/workflows/submit-winget.yml` (opens a PR to microsoft/winget-pkgs on
+each release) — but note the **two one-time bootstrap steps**:
+
+1. **First manifest must be submitted manually.** `winget-releaser` can only
+   *update* a package that already exists in `microsoft/winget-pkgs`; it can't
+   create the first one. Bootstrap with
+   [`wingetcreate`](https://github.com/microsoft/winget-create):
+   ```powershell
+   wingetcreate new https://github.com/sinhaankur/WatchTower/releases/download/v2.2.3/WatchTower-2.2.3-win-x64.exe
+   ```
+   Fill: PackageIdentifier `Node2io.WatchTower`, Publisher `Node2.io`,
+   PackageName `WatchTower`, License `Apache-2.0`, short+long description from
+   the canonical one-liner, Moniker `watchtower`, Tags
+   `self-hosted;deployment;podman;tailscale;self-healing;homelab`. Submit the
+   generated PR to microsoft/winget-pkgs and wait for the moderation bots to
+   merge it.
+2. **Add the `WINGET_TOKEN` repo secret.** A fine-grained PAT with
+   contents:read+write on **your fork** of microsoft/winget-pkgs (the Action
+   pushes a branch to the fork, then PRs upstream). The default `GITHUB_TOKEN`
+   can't touch microsoft/winget-pkgs.
+
+After both, every release auto-opens the bump PR. The package identifier uses
+`Node2io.*` to match the intended corp owner and stay consistent across stores.
+
 ## Linux stores (Flathub / Snap Store)
 
 Real packaging work (estimated ~days each, tracked in the integration backlog):
@@ -84,8 +112,9 @@ relevant if the name clash with containrrr/watchtower ever becomes a problem.
 | Directory | Status |
 |---|---|
 | alternativeto.net | Ankur submitting manually (2026-07) |
-| awesome-selfhosted | Draft ready above — not yet submitted |
+| awesome-selfhosted | PR submitted 2026-12-15 (software/watchtower-deploy.yml) |
 | VS Code Marketplace | Extension built, not yet published |
+| winget | Automation workflow added 2026-12-15; needs manual bootstrap PR + WINGET_TOKEN secret (see § winget) |
 | Snap Store | Not started |
-| Flathub | Not started |
+| Flathub | Manifest added 2026-12-15 (flatpak/); needs submission to flathub/flathub |
 | Google Search Console | Site not yet submitted — needs Google account, verify via HTML tag on the Pages site |
