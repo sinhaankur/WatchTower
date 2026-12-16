@@ -38,10 +38,19 @@ jobs:
         run: |
           set -e
           dl() { gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "$1" --dir . --clobber; }
+          # arm64 DMG always ships — a missing one is a real failure.
           dl "WatchTower-${VERSION}-mac-arm64.dmg"
-          dl "WatchTower-${VERSION}-mac-x64.dmg"
           echo "arm=$(sha256sum "WatchTower-${VERSION}-mac-arm64.dmg" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
-          echo "intel=$(sha256sum "WatchTower-${VERSION}-mac-x64.dmg" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          # Intel DMG is best-effort (scarce macos-13 runners). If it's absent,
+          # reuse the previous cask's intel sha256 so the bump still succeeds —
+          # an arm64-only release must NOT leave the whole cask stuck.
+          if dl "WatchTower-${VERSION}-mac-x64.dmg"; then
+            echo "intel=$(sha256sum "WatchTower-${VERSION}-mac-x64.dmg" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::Intel DMG missing for ${TAG} — keeping the existing on_intel sha256."
+            PREV=$(grep -A1 'on_intel' Casks/watchtower.rb | grep -oE '[0-9a-f]{64}' | head -1)
+            echo "intel=${PREV:-0000000000000000000000000000000000000000000000000000000000000000}" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Rewrite the cask
         env:
