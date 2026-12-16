@@ -1,5 +1,6 @@
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { useParams, Link /*, useNavigate*/ } from 'react-router-dom';
+import { Rocket } from 'lucide-react';
 import apiClient from '@/lib/api';
 import { Skeleton } from '@/components/Skeleton';
 import { GithubPagesDiagram } from '@/components/SectionDiagrams';
@@ -610,8 +611,8 @@ function GoLiveCard({ project }: { project: Project }) {
 
         <button
           type="button" onClick={() => void submit()} disabled={running}
-          className="self-start text-sm px-4 py-2 rounded-lg border border-border bg-primary hover:bg-primary/90 text-primary-foreground font-semibold shadow-retro disabled:opacity-50 disabled:cursor-wait">
-          {running ? 'Going live…' : '🚀 Go Live'}
+          className="self-start inline-flex items-center gap-1.5 text-sm px-4 py-2 rounded-lg border border-border bg-primary hover:bg-primary/90 text-primary-foreground font-semibold shadow-retro disabled:opacity-50 disabled:cursor-wait">
+          {running ? 'Going live…' : <><Rocket className="h-4 w-4" aria-hidden /> Go Live</>}
         </button>
 
         {result && (

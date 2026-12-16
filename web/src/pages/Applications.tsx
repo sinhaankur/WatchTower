@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link /*, useNavigate*/ } from 'react-router-dom';
-import { Eraser, MoreHorizontal, Trash2 } from 'lucide-react';
+import { AlertTriangle, ArrowRight, Container, Eraser, Globe, MoreHorizontal, Trash2, Zap, type LucideIcon } from 'lucide-react';
 import axios from 'axios';
 import apiClient from '@/lib/api';
 import { trackEvent } from '@/lib/analytics';
@@ -129,10 +129,10 @@ type Deployment = {
 
 type ProjectWithDeployment = Project & { lastDeployment: Deployment | null; deploying: boolean };
 
-const USE_CASE_META: Record<Project['use_case'], { icon: string; label: string; color: string }> = {
-  netlify_like:    { icon: '🌐', label: 'Static Site',   color: 'bg-blue-500/15 text-blue-500 dark:text-blue-400 border-blue-500/30' },
-  vercel_like:     { icon: '⚡', label: 'SSR / Node.js', color: 'bg-indigo-50 text-indigo-500 dark:text-indigo-400 border-indigo-500/30' },
-  docker_platform: { icon: '🐳', label: 'Docker App',    color: 'bg-cyan-50 text-cyan-500 dark:text-cyan-400 border-cyan-500/30' },
+const USE_CASE_META: Record<Project['use_case'], { Icon: LucideIcon; label: string; color: string }> = {
+  netlify_like:    { Icon: Globe,     label: 'Static Site',   color: 'bg-blue-500/15 text-blue-500 dark:text-blue-400 border-blue-500/30' },
+  vercel_like:     { Icon: Zap,       label: 'SSR / Node.js', color: 'bg-indigo-50 text-indigo-500 dark:text-indigo-400 border-indigo-500/30' },
+  docker_platform: { Icon: Container, label: 'Docker App',    color: 'bg-cyan-50 text-cyan-500 dark:text-cyan-400 border-cyan-500/30' },
 };
 
 // Calm, Tailscale-style status: a small colored DOT carries the meaning, the
@@ -447,7 +447,7 @@ const Applications = () => {
                     {/* Left: name + meta */}
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-base">{meta.icon}</span>
+                        <meta.Icon className="h-4 w-4 text-muted-foreground shrink-0" aria-hidden />
                         <Link
                           to={`/projects/${p.id}`}
                           className="font-semibold text-foreground hover:text-destructive transition-colors truncate"
@@ -477,7 +477,7 @@ const Applications = () => {
                           now what?" belongs on the card, not two clicks away. */}
                       {p.lastDeployment?.status.toLowerCase() === 'failed' && diagnoses[p.id] && (
                         <div className="mt-2 flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-red-900">
-                          <span className="shrink-0" aria-hidden>⚠</span>
+                          <AlertTriangle className="h-3.5 w-3.5 shrink-0 mt-0.5 text-destructive" aria-hidden />
                           <span className="min-w-0">
                             {diagnoses[p.id].cause}{' '}
                             <Link
@@ -606,16 +606,16 @@ const Applications = () => {
             <h2 className="text-sm font-semibold text-foreground mb-3">What can I deploy?</h2>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               {[
-                { icon: '🌐', title: 'Static Site',   desc: 'React, Vue, Angular — any static build. Fast to serve, ideal for frontends.' },
-                { icon: '⚡', title: 'Node.js / SSR', desc: 'Next.js, Nuxt, Express — full-stack apps with server-side rendering.' },
-                { icon: '🐳', title: 'Docker App',    desc: 'Any containerised service. Bring your own Dockerfile.' },
-              ].map(({ icon, title, desc }) => (
+                { Icon: Globe,     title: 'Static Site',   desc: 'React, Vue, Angular — any static build. Fast to serve, ideal for frontends.' },
+                { Icon: Zap,       title: 'Node.js / SSR', desc: 'Next.js, Nuxt, Express — full-stack apps with server-side rendering.' },
+                { Icon: Container, title: 'Docker App',    desc: 'Any containerised service. Bring your own Dockerfile.' },
+              ].map(({ Icon, title, desc }) => (
                 <Link key={title} to="/setup"
                   className="p-4 rounded-lg border border-border bg-muted/20 hover:border-destructive/40 hover:bg-destructive/10 transition-all group">
-                  <span className="text-2xl">{icon}</span>
+                  <Icon className="h-6 w-6 text-muted-foreground" aria-hidden />
                   <p className="text-sm font-semibold text-foreground mt-2">{title}</p>
                   <p className="text-xs text-muted-foreground mt-1">{desc}</p>
-                  <p className="text-xs text-destructive mt-3 opacity-0 group-hover:opacity-100 transition-opacity">Deploy this →</p>
+                  <p className="text-xs text-destructive mt-3 opacity-0 group-hover:opacity-100 transition-opacity inline-flex items-center gap-1">Deploy this <ArrowRight className="h-3 w-3" aria-hidden /></p>
                 </Link>
               ))}
             </div>

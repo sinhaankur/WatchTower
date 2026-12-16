@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { Lock } from 'lucide-react';
 import { useEdition, type ProFeatureKey } from '@/hooks/queries';
 
 /**
@@ -32,8 +33,8 @@ export function ProLock({ feature }: { feature: ProFeatureKey }) {
   return (
     <div className="rounded-2xl border-2 border-accent/25 bg-gradient-to-br from-amber-50 via-white to-amber-50/30 p-8">
       <div className="flex items-start gap-5">
-        <div className="shrink-0 w-14 h-14 rounded-2xl bg-amber-100 border-2 border-amber-300 flex items-center justify-center text-2xl">
-          🔒
+        <div className="shrink-0 w-14 h-14 rounded-2xl bg-amber-100 border-2 border-amber-300 flex items-center justify-center text-amber-700">
+          <Lock className="h-6 w-6" aria-hidden />
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
@@ -89,7 +90,7 @@ export function ProBadge({ size = 'sm' }: { size?: 'sm' | 'xs' }) {
       className={`inline-flex items-center gap-0.5 rounded font-bold uppercase tracking-wide bg-amber-100 text-accent border border-amber-300 ${cls}`}
       title="Pro feature"
     >
-      🔒 Pro
+      <Lock className="h-3 w-3" aria-hidden /> Pro
     </span>
   );
 }
