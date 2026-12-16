@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import apiClient from '@/lib/api';
+import { CheckCircle2, XCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import BrandLogo from '@/components/BrandLogo';
 import { Spinner } from '@/components/Spinner';
@@ -87,7 +88,9 @@ const GitHubLoginCallback = () => {
 
         {status === 'success' && (
           <>
-            <div className="text-5xl mb-4">✅</div>
+            <div className="mb-4 flex justify-center">
+              <CheckCircle2 className="h-12 w-12 text-green-500 dark:text-green-400" aria-hidden />
+            </div>
             <h1 className="text-base font-semibold mb-1">Signed in</h1>
             <p className="text-sm text-muted-foreground">Redirecting to your dashboard.</p>
           </>
@@ -95,7 +98,9 @@ const GitHubLoginCallback = () => {
 
         {status === 'error' && (
           <>
-            <div className="text-5xl mb-4">❌</div>
+            <div className="mb-4 flex justify-center">
+              <XCircle className="h-12 w-12 text-destructive" aria-hidden />
+            </div>
             <h1 className="text-base font-semibold mb-1">GitHub sign-in failed</h1>
             <p className="text-sm text-destructive border border-destructive/30 bg-destructive/10 rounded-md px-3 py-2 text-left mb-5">{detail}</p>
             <Link to="/login">

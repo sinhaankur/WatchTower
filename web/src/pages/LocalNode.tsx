@@ -10,6 +10,7 @@
 
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Gauge, Leaf, Rocket, type LucideIcon } from 'lucide-react';
 import apiClient from '@/lib/api';
 import { trackEvent } from '@/lib/analytics';
 
@@ -18,7 +19,7 @@ import { trackEvent } from '@/lib/analytics';
 type Profile = {
   id: 'light' | 'standard' | 'full';
   label: string;
-  icon: string;
+  Icon: LucideIcon;
   desc: string;
   concurrency: number;
   cpu: string;
@@ -33,7 +34,7 @@ const PROFILES: Profile[] = [
   {
     id: 'light',
     label: 'Light',
-    icon: '🌱',
+    Icon: Leaf,
     desc: 'Ideal for laptops or machines you also use for other work. Runs 1 deployment at a time.',
     concurrency: 1,
     cpu: '≤ 1 core',
@@ -42,7 +43,7 @@ const PROFILES: Profile[] = [
   {
     id: 'standard',
     label: 'Standard',
-    icon: '⚙️',
+    Icon: Gauge,
     desc: 'Good balance for a dedicated workstation or home server. 2 concurrent deployments.',
     concurrency: 2,
     cpu: '≤ 2 cores',
@@ -51,7 +52,7 @@ const PROFILES: Profile[] = [
   {
     id: 'full',
     label: 'Full Power',
-    icon: '🚀',
+    Icon: Rocket,
     desc: 'Use everything available. Best for dedicated build machines. 4 concurrent deployments.',
     concurrency: 4,
     cpu: 'Unrestricted',
@@ -286,7 +287,7 @@ export default function LocalNode() {
                   />
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="text-lg">{p.icon}</span>
+                      <p.Icon className="h-4 w-4 text-muted-foreground shrink-0" aria-hidden />
                       <span className="font-semibold text-sm text-foreground">{p.label}</span>
                       <span className="text-xs text-muted-foreground ml-auto">{p.concurrency} concurrent job{p.concurrency > 1 ? 's' : ''}</span>
                     </div>
@@ -381,7 +382,7 @@ export default function LocalNode() {
             {/* Summary card */}
             <div className="rounded-lg border border-border bg-muted px-4 py-3 text-xs space-y-1">
               <div className="flex justify-between"><span className="text-muted-foreground">Host</span><span className="font-mono text-foreground">127.0.0.1</span></div>
-              <div className="flex justify-between"><span className="text-muted-foreground">Profile</span><span className="text-foreground">{profile.icon} {profile.label} ({profile.concurrency} job{profile.concurrency > 1 ? 's' : ''})</span></div>
+              <div className="flex justify-between"><span className="text-muted-foreground">Profile</span><span className="inline-flex items-center gap-1 text-foreground"><profile.Icon className="h-3.5 w-3.5 text-muted-foreground" aria-hidden /> {profile.label} ({profile.concurrency} job{profile.concurrency > 1 ? 's' : ''})</span></div>
               <div className="flex justify-between"><span className="text-muted-foreground">Deploy path</span><span className="font-mono text-foreground truncate ml-4">{deployPath}</span></div>
               <div className="flex justify-between"><span className="text-muted-foreground">OS</span><span className="text-foreground">{os}</span></div>
             </div>

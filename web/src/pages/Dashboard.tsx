@@ -1,6 +1,6 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useEffect, useMemo, useState } from 'react';
-import { Plus, Play, Square, RefreshCw, Server } from 'lucide-react';
+import { Plus, Play, Square, RefreshCw, Server, Package } from 'lucide-react';
 import axios from 'axios';
 import apiClient from '@/lib/api';
 import useCountUp from '@/hooks/useCountUp';
@@ -574,7 +574,7 @@ const Dashboard = () => {
           {!loading && projects.length === 0 && (
             <div className="text-center py-14 border border-dashed border-border rounded-xl">
               <div className="w-12 h-12 rounded-xl bg-muted border border-border flex items-center justify-center mx-auto mb-3">
-                <span className="text-xl">📦</span>
+                <Package className="h-5 w-5 text-muted-foreground" aria-hidden />
               </div>
               <p className="text-sm font-medium text-foreground">No projects yet</p>
               <p className="text-xs text-muted-foreground mt-1 mb-4">Deploy your first application to get started.</p>

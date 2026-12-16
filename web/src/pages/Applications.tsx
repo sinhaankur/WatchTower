@@ -1,5 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link /*, useNavigate*/ } from 'react-router-dom';
+import { AlertTriangle, ArrowRight, Container, Eraser, Globe, MoreHorizontal, Trash2, Zap, type LucideIcon } from 'lucide-react';
 import axios from 'axios';
 import apiClient from '@/lib/api';
 import { trackEvent } from '@/lib/analytics';
@@ -20,45 +22,87 @@ function RowMenu({
   clearing: boolean;
 }) {
   const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement | null>(null);
+  // Portal the dropdown to <body> and position it against the trigger's
+  // bounding rect. The project card wrapper is `overflow-hidden` (to clip its
+  // rounded corners), which was clipping an in-card `absolute` dropdown — the
+  // last menu item ("Delete project") got cut off on rows near the card's
+  // bottom edge. Same fix as TopBarStatus/MenubarWidget.
+  const btnRef = useRef<HTMLButtonElement | null>(null);
+  const menuRef = useRef<HTMLDivElement | null>(null);
+  const [coords, setCoords] = useState<{ top: number; right: number } | null>(null);
+
+  useLayoutEffect(() => {
+    if (!open || !btnRef.current) return;
+    const place = () => {
+      const r = btnRef.current!.getBoundingClientRect();
+      // Anchor the menu's right edge to the button's right edge, below it.
+      setCoords({ top: r.bottom + 6, right: window.innerWidth - r.right });
+    };
+    place();
+    window.addEventListener('resize', place);
+    window.addEventListener('scroll', place, true);
+    return () => {
+      window.removeEventListener('resize', place);
+      window.removeEventListener('scroll', place, true);
+    };
+  }, [open]);
+
   useEffect(() => {
     if (!open) return;
     const handle = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+      const t = e.target as Node;
+      if (btnRef.current?.contains(t) || menuRef.current?.contains(t)) return;
+      setOpen(false);
     };
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
     document.addEventListener('mousedown', handle);
-    return () => document.removeEventListener('mousedown', handle);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', handle);
+      document.removeEventListener('keydown', onKey);
+    };
   }, [open]);
 
   return (
-    <div ref={ref} className="relative">
+    <>
       <button
+        ref={btnRef}
         onClick={() => setOpen((v) => !v)}
         className="px-2 py-1.5 rounded-lg border border-border text-sm text-muted-foreground hover:bg-muted transition-colors leading-none"
         title="More actions"
         aria-haspopup="menu"
         aria-expanded={open}
       >
-        ⋯
+        <MoreHorizontal size={16} aria-hidden />
       </button>
-      {open && (
-        <div className="absolute right-0 top-full mt-1 z-20 w-44 rounded-lg border border-border bg-card shadow-md py-1 text-sm">
+      {open && coords && createPortal(
+        <div
+          ref={menuRef}
+          role="menu"
+          style={{ position: 'fixed', top: coords.top, right: coords.right }}
+          className="z-[60] w-48 rounded-lg border border-border bg-card shadow-md py-1 text-sm anim-fade-in"
+        >
           <button
+            role="menuitem"
             onClick={() => { setOpen(false); onClearCache(); }}
             disabled={clearing}
-            className="w-full text-left px-3 py-2 text-foreground hover:bg-muted transition-colors disabled:opacity-50"
+            className="w-full flex items-center gap-2 text-left px-3 py-2 text-foreground hover:bg-muted transition-colors disabled:opacity-50"
           >
-            🧹 Clear build cache
+            <Eraser size={15} className="shrink-0 text-muted-foreground" aria-hidden />
+            Clear build cache
           </button>
           <button
+            role="menuitem"
             onClick={() => { setOpen(false); onDelete(); }}
-            className="w-full text-left px-3 py-2 text-destructive hover:bg-destructive/10 transition-colors"
+            className="w-full flex items-center gap-2 text-left px-3 py-2 text-destructive hover:bg-destructive/10 transition-colors"
           >
-            ✕ Delete project
+            <Trash2 size={15} className="shrink-0" aria-hidden />
+            Delete project
           </button>
-        </div>
+        </div>,
+        document.body,
       )}
-    </div>
+    </>
   );
 }
 
@@ -85,10 +129,10 @@ type Deployment = {
 
 type ProjectWithDeployment = Project & { lastDeployment: Deployment | null; deploying: boolean };
 
-const USE_CASE_META: Record<Project['use_case'], { icon: string; label: string; color: string }> = {
-  netlify_like:    { icon: '🌐', label: 'Static Site',   color: 'bg-blue-500/15 text-blue-500 dark:text-blue-400 border-blue-500/30' },
-  vercel_like:     { icon: '⚡', label: 'SSR / Node.js', color: 'bg-indigo-50 text-indigo-500 dark:text-indigo-400 border-indigo-500/30' },
-  docker_platform: { icon: '🐳', label: 'Docker App',    color: 'bg-cyan-50 text-cyan-500 dark:text-cyan-400 border-cyan-500/30' },
+const USE_CASE_META: Record<Project['use_case'], { Icon: LucideIcon; label: string; color: string }> = {
+  netlify_like:    { Icon: Globe,     label: 'Static Site',   color: 'bg-blue-500/15 text-blue-500 dark:text-blue-400 border-blue-500/30' },
+  vercel_like:     { Icon: Zap,       label: 'SSR / Node.js', color: 'bg-indigo-50 text-indigo-500 dark:text-indigo-400 border-indigo-500/30' },
+  docker_platform: { Icon: Container, label: 'Docker App',    color: 'bg-cyan-50 text-cyan-500 dark:text-cyan-400 border-cyan-500/30' },
 };
 
 // Calm, Tailscale-style status: a small colored DOT carries the meaning, the
@@ -403,7 +447,7 @@ const Applications = () => {
                     {/* Left: name + meta */}
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-base">{meta.icon}</span>
+                        <meta.Icon className="h-4 w-4 text-muted-foreground shrink-0" aria-hidden />
                         <Link
                           to={`/projects/${p.id}`}
                           className="font-semibold text-foreground hover:text-destructive transition-colors truncate"
@@ -433,7 +477,7 @@ const Applications = () => {
                           now what?" belongs on the card, not two clicks away. */}
                       {p.lastDeployment?.status.toLowerCase() === 'failed' && diagnoses[p.id] && (
                         <div className="mt-2 flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-red-900">
-                          <span className="shrink-0" aria-hidden>⚠</span>
+                          <AlertTriangle className="h-3.5 w-3.5 shrink-0 mt-0.5 text-destructive" aria-hidden />
                           <span className="min-w-0">
                             {diagnoses[p.id].cause}{' '}
                             <Link
@@ -562,16 +606,16 @@ const Applications = () => {
             <h2 className="text-sm font-semibold text-foreground mb-3">What can I deploy?</h2>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               {[
-                { icon: '🌐', title: 'Static Site',   desc: 'React, Vue, Angular — any static build. Fast to serve, ideal for frontends.' },
-                { icon: '⚡', title: 'Node.js / SSR', desc: 'Next.js, Nuxt, Express — full-stack apps with server-side rendering.' },
-                { icon: '🐳', title: 'Docker App',    desc: 'Any containerised service. Bring your own Dockerfile.' },
-              ].map(({ icon, title, desc }) => (
+                { Icon: Globe,     title: 'Static Site',   desc: 'React, Vue, Angular — any static build. Fast to serve, ideal for frontends.' },
+                { Icon: Zap,       title: 'Node.js / SSR', desc: 'Next.js, Nuxt, Express — full-stack apps with server-side rendering.' },
+                { Icon: Container, title: 'Docker App',    desc: 'Any containerised service. Bring your own Dockerfile.' },
+              ].map(({ Icon, title, desc }) => (
                 <Link key={title} to="/setup"
                   className="p-4 rounded-lg border border-border bg-muted/20 hover:border-destructive/40 hover:bg-destructive/10 transition-all group">
-                  <span className="text-2xl">{icon}</span>
+                  <Icon className="h-6 w-6 text-muted-foreground" aria-hidden />
                   <p className="text-sm font-semibold text-foreground mt-2">{title}</p>
                   <p className="text-xs text-muted-foreground mt-1">{desc}</p>
-                  <p className="text-xs text-destructive mt-3 opacity-0 group-hover:opacity-100 transition-opacity">Deploy this →</p>
+                  <p className="text-xs text-destructive mt-3 opacity-0 group-hover:opacity-100 transition-opacity inline-flex items-center gap-1">Deploy this <ArrowRight className="h-3 w-3" aria-hidden /></p>
                 </Link>
               ))}
             </div>

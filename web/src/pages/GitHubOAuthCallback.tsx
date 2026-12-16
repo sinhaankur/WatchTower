@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import apiClient from '@/lib/api';
+import { ArrowRight, CheckCircle2, XCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/Spinner';
 
@@ -62,12 +63,14 @@ const GitHubOAuthCallback = () => {
 
         {status === 'success' && (
           <>
-            <div className="text-5xl mb-4">✅</div>
-            <h1 className="text-base font-semibold mb-1">GitHub Connected!</h1>
+            <div className="mb-4 flex justify-center">
+              <CheckCircle2 className="h-12 w-12 text-green-500 dark:text-green-400" aria-hidden />
+            </div>
+            <h1 className="text-base font-semibold mb-1">GitHub connected</h1>
             <p className="text-sm text-muted-foreground mb-6">Your GitHub account has been linked to WatchTower. You can now pull repositories for deployments.</p>
             <div className="flex flex-col gap-2">
               <Link to="/team">
-                <Button className="w-full rounded-md">→ Go to Team Management</Button>
+                <Button className="w-full rounded-md gap-1.5">Go to Team Management <ArrowRight className="h-4 w-4" aria-hidden /></Button>
               </Link>
               <Link to="/">
                 <Button variant="outline" className="w-full rounded-md">Dashboard</Button>
@@ -78,7 +81,9 @@ const GitHubOAuthCallback = () => {
 
         {status === 'error' && (
           <>
-            <div className="text-5xl mb-4">❌</div>
+            <div className="mb-4 flex justify-center">
+              <XCircle className="h-12 w-12 text-destructive" aria-hidden />
+            </div>
             <h1 className="text-base font-semibold mb-1">Connection failed</h1>
             {detail && (
               <p className="text-sm text-destructive mb-4 bg-destructive/10 border border-destructive/30 rounded-md px-3 py-2 text-left">{detail}</p>
