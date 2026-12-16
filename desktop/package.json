@@ -91,9 +91,15 @@
       "icon": "build/icons",
       "target": [
         "AppImage",
-        "deb"
+        "deb",
+        "rpm"
       ],
       "artifactName": "WatchTower-${version}-${arch}.${ext}",
+      "rpm": {
+        "fpm": [
+          "--rpm-rpmbuild-define=_build_id_links none"
+        ]
+      },
       "category": "Development",
       "desktop": {
         "entry": {

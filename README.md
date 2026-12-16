@@ -74,7 +74,7 @@ Grab the installer for your platform from [**Releases**](https://github.com/sinh
 | Platform | Install |
 |---|---|
 | **macOS** (12+) | Download the `arm64` `.dmg` (Apple Silicon), drag into Applications. *Intel Macs:* the `x64` DMG is best-effort (GitHub's Intel runners are scarce) — if it's missing for a release, use `pipx install watchtower-podman` or browser mode. |
-| **Linux** | Download the `.AppImage`, then `chmod +x WatchTower-*.AppImage && ./WatchTower-*.AppImage` — or use the `.deb` |
+| **Linux** | Download the `.AppImage`, then `chmod +x WatchTower-*.AppImage && ./WatchTower-*.AppImage`. Debian/Ubuntu: install the `.deb` (`sudo apt install ./WatchTower-*.deb`). Fedora/RHEL/openSUSE: install the `.rpm` (`sudo dnf install ./WatchTower-*.rpm`). |
 | **Windows** | Download and run the `.exe` installer |
 
 The app is self-contained — it bundles Python and the web UI, stores data in `~/.watchtower/`, and auto-updates from GitHub Releases.
