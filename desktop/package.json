@@ -35,7 +35,7 @@
       "output": "dist"
     },
     "icon": "build/icons/app",
-    "compression": "maximum",
+    "compression": "normal",
     "npmRebuild": false,
     "files": [
       "main.js",
