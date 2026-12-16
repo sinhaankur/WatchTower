@@ -35,7 +35,7 @@
       "output": "dist"
     },
     "icon": "build/icons/app",
-    "compression": "maximum",
+    "compression": "normal",
     "npmRebuild": false,
     "files": [
       "main.js",
@@ -91,7 +91,8 @@
       "icon": "build/icons",
       "target": [
         "AppImage",
-        "deb"
+        "deb",
+        "rpm"
       ],
       "artifactName": "WatchTower-${version}-${arch}.${ext}",
       "category": "Development",
@@ -102,6 +103,11 @@
           "Categories": "Development;Utility;"
         }
       }
+    },
+    "rpm": {
+      "fpm": [
+        "--rpm-rpmbuild-define=_build_id_links none"
+      ]
     },
     "win": {
       "icon": "build/icons/app.ico",

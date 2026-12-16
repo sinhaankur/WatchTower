@@ -42,7 +42,12 @@ LABEL org.opencontainers.image.title="WatchTower" \
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
 
-RUN apt-get update && apt-get install -y --no-install-recommends \
+# apt-get upgrade pulls the patched Debian point-releases for base-image
+# packages (bsdutils/libc-bin/libmount1/...) that Trivy flags as new CVEs
+# are disclosed against python:3.12-slim-bookworm. Without it the image
+# drifts red on the Container Scan gate purely from upstream disclosures,
+# even when our own deps are clean.
+RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends \
     curl \
     git \
     rsync \
