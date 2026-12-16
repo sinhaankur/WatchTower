@@ -1,5 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link /*, useNavigate*/ } from 'react-router-dom';
+import { Eraser, MoreHorizontal, Trash2 } from 'lucide-react';
 import axios from 'axios';
 import apiClient from '@/lib/api';
 import { trackEvent } from '@/lib/analytics';
@@ -20,45 +22,87 @@ function RowMenu({
   clearing: boolean;
 }) {
   const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement | null>(null);
+  // Portal the dropdown to <body> and position it against the trigger's
+  // bounding rect. The project card wrapper is `overflow-hidden` (to clip its
+  // rounded corners), which was clipping an in-card `absolute` dropdown — the
+  // last menu item ("Delete project") got cut off on rows near the card's
+  // bottom edge. Same fix as TopBarStatus/MenubarWidget.
+  const btnRef = useRef<HTMLButtonElement | null>(null);
+  const menuRef = useRef<HTMLDivElement | null>(null);
+  const [coords, setCoords] = useState<{ top: number; right: number } | null>(null);
+
+  useLayoutEffect(() => {
+    if (!open || !btnRef.current) return;
+    const place = () => {
+      const r = btnRef.current!.getBoundingClientRect();
+      // Anchor the menu's right edge to the button's right edge, below it.
+      setCoords({ top: r.bottom + 6, right: window.innerWidth - r.right });
+    };
+    place();
+    window.addEventListener('resize', place);
+    window.addEventListener('scroll', place, true);
+    return () => {
+      window.removeEventListener('resize', place);
+      window.removeEventListener('scroll', place, true);
+    };
+  }, [open]);
+
   useEffect(() => {
     if (!open) return;
     const handle = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+      const t = e.target as Node;
+      if (btnRef.current?.contains(t) || menuRef.current?.contains(t)) return;
+      setOpen(false);
     };
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
     document.addEventListener('mousedown', handle);
-    return () => document.removeEventListener('mousedown', handle);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', handle);
+      document.removeEventListener('keydown', onKey);
+    };
   }, [open]);
 
   return (
-    <div ref={ref} className="relative">
+    <>
       <button
+        ref={btnRef}
         onClick={() => setOpen((v) => !v)}
         className="px-2 py-1.5 rounded-lg border border-border text-sm text-muted-foreground hover:bg-muted transition-colors leading-none"
         title="More actions"
         aria-haspopup="menu"
         aria-expanded={open}
       >
-        ⋯
+        <MoreHorizontal size={16} aria-hidden />
       </button>
-      {open && (
-        <div className="absolute right-0 top-full mt-1 z-20 w-44 rounded-lg border border-border bg-card shadow-md py-1 text-sm">
+      {open && coords && createPortal(
+        <div
+          ref={menuRef}
+          role="menu"
+          style={{ position: 'fixed', top: coords.top, right: coords.right }}
+          className="z-[60] w-48 rounded-lg border border-border bg-card shadow-md py-1 text-sm anim-fade-in"
+        >
           <button
+            role="menuitem"
             onClick={() => { setOpen(false); onClearCache(); }}
             disabled={clearing}
-            className="w-full text-left px-3 py-2 text-foreground hover:bg-muted transition-colors disabled:opacity-50"
+            className="w-full flex items-center gap-2 text-left px-3 py-2 text-foreground hover:bg-muted transition-colors disabled:opacity-50"
           >
-            🧹 Clear build cache
+            <Eraser size={15} className="shrink-0 text-muted-foreground" aria-hidden />
+            Clear build cache
           </button>
           <button
+            role="menuitem"
             onClick={() => { setOpen(false); onDelete(); }}
-            className="w-full text-left px-3 py-2 text-destructive hover:bg-destructive/10 transition-colors"
+            className="w-full flex items-center gap-2 text-left px-3 py-2 text-destructive hover:bg-destructive/10 transition-colors"
           >
-            ✕ Delete project
+            <Trash2 size={15} className="shrink-0" aria-hidden />
+            Delete project
           </button>
-        </div>
+        </div>,
+        document.body,
       )}
-    </div>
+    </>
   );
 }
 
