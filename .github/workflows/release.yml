@@ -248,12 +248,12 @@ jobs:
           - os: ubuntu-latest
             bundle_target: "linux-x64"
             bundle_source: "inline"
-            eb_args: --linux AppImage deb --x64
+            eb_args: --linux AppImage deb rpm --x64
             artifact_glob: "desktop/dist/*x64*"
           - os: ubuntu-latest
             bundle_target: "linux-arm64"
             bundle_source: "inline"
-            eb_args: --linux AppImage deb --arm64
+            eb_args: --linux AppImage deb rpm --arm64
             artifact_glob: "desktop/dist/*arm64*"
             extra_apt: "gcc-aarch64-linux-gnu"
           # NOTE: linux-armv7l (32-bit ARM) was dropped after v2.1.0. Electron
@@ -312,6 +312,16 @@ jobs:
         run: |
           sudo apt-get update -q
           sudo apt-get install -y ${{ matrix.extra_apt }}
+
+      # ── RPM packaging tool (Linux only) ─────────────────────────────────────
+      # electron-builder's `rpm` target shells out to `rpmbuild`, which isn't
+      # on GitHub's ubuntu image by default. Without it the Fedora/RHEL/SUSE
+      # .rpm silently never gets produced.
+      - name: Install rpmbuild
+        if: startsWith(matrix.os, 'ubuntu')
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y rpm
 
       # ── Build the React frontend first (web/dist/) ──────────────────────────
       - uses: actions/setup-node@v7
