@@ -74,7 +74,7 @@ Grab the installer for your platform from [**Releases**](https://github.com/sinh
 | Platform | Install |
 |---|---|
 | **macOS** (12+) | Download the `arm64` `.dmg` (Apple Silicon), drag into Applications. *Intel Macs:* the `x64` DMG is best-effort (GitHub's Intel runners are scarce) — if it's missing for a release, use `pipx install watchtower-podman` or browser mode. |
-| **Linux** | Download the `.AppImage`, then `chmod +x WatchTower-*.AppImage && ./WatchTower-*.AppImage` — or use the `.deb` |
+| **Linux** | Download the `.AppImage`, then `chmod +x WatchTower-*.AppImage && ./WatchTower-*.AppImage`. Debian/Ubuntu: install the `.deb` (`sudo apt install ./WatchTower-*.deb`). Fedora/RHEL/openSUSE: install the `.rpm` (`sudo dnf install ./WatchTower-*.rpm`). |
 | **Windows** | Download and run the `.exe` installer |
 
 The app is self-contained — it bundles Python and the web UI, stores data in `~/.watchtower/`, and auto-updates from GitHub Releases.
@@ -206,7 +206,7 @@ Architecture notes live in [CLAUDE.md](CLAUDE.md); contributions are welcome —
 WatchTower is **dual-licensed** — pick the option that matches how you'll use it:
 
 - **Free** (default): Apache 2.0 outside `pro/` + Elastic License 2.0 inside `pro/`. Use it for self-hosting, internal commercial use, forks, audits, and contributions. Free forever.
-- **Commercial License** ([template](LICENSE-COMMERCIAL.md)): paid option for resellers / SaaS hosts / OEM embedders / regulated environments that need a written agreement, defined SLA, or removable attribution. Email **opensource@sinhaankur.dev** with subject "Commercial License Inquiry". Pricing tiers at <https://sinhaankur.github.io/WatchTower/pricing/>.
+- **Need a written agreement?** Resellers, SaaS hosts, OEM embedders, or regulated environments that need a signed contract, defined SLA, or removable attribution can reach out — just email **hey@sinhaankur.com** and we'll sort out terms that fit.
 
 See [LICENSING.md](LICENSING.md) for the full breakdown.
 

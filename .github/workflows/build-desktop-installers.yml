@@ -32,7 +32,7 @@ jobs:
       matrix:
         include:
           - os: ubuntu-latest
-            eb_args: --linux AppImage deb
+            eb_args: --linux AppImage deb rpm
             artifact: watchtower-desktop-linux
           - os: macos-latest
             eb_args: --mac dmg zip
@@ -72,6 +72,15 @@ jobs:
             echo "needed=false" >> "$GITHUB_OUTPUT"
             echo "::notice::No changes under desktop/ or web/ — reporting success without building."
           fi
+
+      # ── RPM packaging tool (Linux only) ───────────────────────────────────
+      # electron-builder's `rpm` target needs `rpmbuild`, absent from the
+      # default ubuntu image. Without it the .rpm silently never builds.
+      - name: Install rpmbuild
+        if: steps.changes.outputs.needed == 'true' && startsWith(matrix.os, 'ubuntu')
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y rpm
 
       # ── Build web frontend first ──────────────────────────────────────────
       - uses: actions/setup-node@v7
