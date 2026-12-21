@@ -82,5 +82,5 @@ openai>=1.50.0
 cryptography>=50.0.2  # security (pip-audit 2026-10-08)
 pillow>=12.3.0  # security (pip-audit 2026-10-08)
 PyJWT>=2.15.1  # security (pip-audit 2026-10-08)
-paramiko>=5.0.0  # security (pip-audit 2026-10-08)
+paramiko>=5.1.0  # security (pip-audit 2026-10-08)
 urllib3>=2.8.0  # security (pip-audit 2026-10-08)
