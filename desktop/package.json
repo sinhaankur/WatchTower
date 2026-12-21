@@ -25,7 +25,7 @@
   "devDependencies": {
     "electron": "^44.7.0",
     "electron-builder": "^26.15.3",
-    "icon-gen": "^5.0.0"
+    "icon-gen": "^6.0.0"
   },
   "build": {
     "appId": "com.watchtower.desktop",
