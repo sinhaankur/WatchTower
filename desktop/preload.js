@@ -18,6 +18,9 @@ contextBridge.exposeInMainWorld('electronAPI', {
   maximize:   ()        => ipcRenderer.send('wt:maximize'),
   close:      ()        => ipcRenderer.send('wt:close'),
   isMaximized: ()       => ipcRenderer.invoke('wt:isMaximized'),
+  // Open the native File/Edit/View/Window/Help menu from the titlebar ☰ button
+  // (Windows/Linux, frameless window). Pass titlebar-relative {x, y}.
+  popupAppMenu: (x, y) => ipcRenderer.send('wt:popupAppMenu', { x, y }),
   onMaximizeChange: (cb) => {
     const listener = (_e, val) => cb(val);
     ipcRenderer.on('wt:maximizeChange', listener);

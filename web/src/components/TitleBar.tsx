@@ -4,6 +4,32 @@ import BrandLogo from './BrandLogo';
 // Detect Electron environment
 const electronAPI = typeof window !== 'undefined' ? (window as any).electronAPI : null;
 
+// Windows/Linux app-menu button. The frameless window has no OS menu bar, so
+// this opens the native File/Edit/View/Window/Help menu as a popup, anchored
+// just under the button so it reads like a native menu-bar dropdown. macOS
+// uses the system menu bar instead and never renders this.
+function MenuButton() {
+  const openMenu = (e: React.MouseEvent<HTMLButtonElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    electronAPI?.popupAppMenu(Math.round(r.left), Math.round(r.bottom));
+  };
+  return (
+    <button
+      title="Menu"
+      aria-label="Open menu"
+      onClick={openMenu}
+      className="flex items-center justify-center w-9 h-full text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+      style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
+    >
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round">
+        <line x1="2" y1="4" x2="12" y2="4" />
+        <line x1="2" y1="7" x2="12" y2="7" />
+        <line x1="2" y1="10" x2="12" y2="10" />
+      </svg>
+    </button>
+  );
+}
+
 function WinControls({ isMaximized }: { isMaximized: boolean }) {
   return (
     <div
@@ -77,7 +103,10 @@ export default function TitleBar() {
       {/* macOS: leave space for traffic lights on the left */}
       {isMac && <div style={{ width: 76 }} />}
 
-      {/* Logo + title — always center-ish */}
+      {/* Windows/Linux: app menu (☰) where the OS menu bar would be */}
+      {!isMac && <MenuButton />}
+
+      {/* Logo + title */}
       <div className="flex items-center gap-2 px-3" style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}>
         <BrandLogo size="sm" />
         <span className="text-sm font-semibold text-foreground" style={{ fontFamily: 'Space Mono, monospace', letterSpacing: '0.03em' }}>
