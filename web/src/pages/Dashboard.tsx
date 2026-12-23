@@ -7,6 +7,7 @@ import useCountUp from '@/hooks/useCountUp';
 import SystemResourceMonitor from '@/components/SystemResourceMonitor';
 import SelfHealingCard from '@/components/SelfHealingCard';
 import { SystemDiagram } from '@/components/SectionDiagrams';
+import { ConnectPrompt } from '@/components/ConnectPrompt';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 type LocalProject = {
@@ -319,6 +320,13 @@ const Dashboard = () => {
     docker: projects.filter((p) => p.use_case === 'docker_platform').length,
   }), [projects]);
 
+  // Does the user have at least one GitHub-backed site? If so, connecting GitHub
+  // is the real blocker for their deploys — the ConnectPrompt banner uses this.
+  const hasGithubSites = useMemo(
+    () => projects.some((p) => (p.source_type ?? 'github') === 'github' && !!p.repo_url),
+    [projects],
+  );
+
   // Fully optional-chain: a malformed /runtime/status body (podman or
   // watchtower missing) must not crash the dashboard's render/poll.
   const containers = runtimeStatus?.podman?.running_containers ?? 0;
@@ -369,6 +377,11 @@ const Dashboard = () => {
 
       <main className="px-5 sm:px-8 lg:px-10 py-8 space-y-8 max-w-6xl mx-auto w-full fade-in-up">
         {notice && <NoticeBanner notice={notice} />}
+
+        {/* Connect-first: when GitHub isn't connected but the user has
+            GitHub-backed sites, lead with the one setup step that unblocks
+            their deploys — instead of letting the page fill with failures. */}
+        <ConnectPrompt hasGithubSites={hasGithubSites} />
 
         {/* DATA-FIRST: returning users see their stats immediately, not a
             marketing hero. The onboarding hero + explainer moved to the
