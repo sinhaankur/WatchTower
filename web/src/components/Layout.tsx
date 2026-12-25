@@ -545,18 +545,21 @@ export default function Layout({ children }: { children: ReactNode }) {
         <div className="mt-3 pt-2 px-1 border-t border-border-soft flex items-center justify-between">
           <span className="text-xs text-muted-foreground tracking-wide flex items-center gap-1.5">
             <span>WatchTower{versionLabel ? ` ${versionLabel}` : ''}</span>
-            {envInfo && (envInfo.mode !== 'desktop' || envInfo.env !== 'production' || envInfo.insecure_dev_auth) && (
+            {/* This badge warns about a NON-production or insecure backend. In a
+                normal production install it stays hidden — the launch method
+                ("mode") is diagnostic noise, not a warning, so we never surface
+                it (and never render a loud "UNKNOWN"). It only appears for an
+                insecure-dev-auth backend (red) or a dev/staging env (amber). */}
+            {envInfo && (envInfo.insecure_dev_auth || envInfo.env !== 'production') && (
               <span
                 className={`px-1 py-px rounded text-xs font-semibold uppercase tracking-wider ${
                   envInfo.insecure_dev_auth
                     ? 'bg-red-100 text-destructive border border-destructive/40'
-                    : envInfo.env === 'production'
-                      ? 'bg-muted text-muted-foreground border border-border'
-                      : 'bg-amber-100 text-accent border border-amber-300'
+                    : 'bg-amber-100 text-accent border border-amber-300'
                 }`}
                 title={`mode: ${envInfo.mode} · env: ${envInfo.env}${envInfo.insecure_dev_auth ? ' · INSECURE DEV AUTH' : ''}`}
               >
-                {envInfo.insecure_dev_auth ? 'dev-auth' : envInfo.env === 'production' ? envInfo.mode : envInfo.env}
+                {envInfo.insecure_dev_auth ? 'dev-auth' : envInfo.env}
               </span>
             )}
           </span>
