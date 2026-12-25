@@ -2236,6 +2236,12 @@ async function startBackend(payload = null) {
       env: {
         ...process.env,
         WATCHTOWER_API_TOKEN: runtimeApiToken,
+        // Authoritative "how was I launched" signal. The backend's /environment
+        // mode heuristic guesses from the Python exe path, which can miss a
+        // desktop install (dev-spawned Python, relocated .app, etc.) and fall
+        // through to "unknown". Setting this explicitly lets the backend report
+        // mode="desktop" reliably instead of a meaningless UNKNOWN badge.
+        WATCHTOWER_LAUNCH: 'desktop',
         // Stable identity across restarts — the email-based fallback lookup in
         // _ensure_user_org_member uses this to find the same DB user even when
         // runtimeApiToken (and thus the uuid5-derived user_id) changes.
