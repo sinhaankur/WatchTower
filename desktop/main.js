@@ -2236,6 +2236,12 @@ async function startBackend(payload = null) {
       env: {
         ...process.env,
         WATCHTOWER_API_TOKEN: runtimeApiToken,
+        // Authoritative "how was I launched" signal. The backend's /environment
+        // mode heuristic guesses from the Python exe path, which can miss a
+        // desktop install (dev-spawned Python, relocated .app, etc.) and fall
+        // through to "unknown". Setting this explicitly lets the backend report
+        // mode="desktop" reliably instead of a meaningless UNKNOWN badge.
+        WATCHTOWER_LAUNCH: 'desktop',
         // Stable identity across restarts — the email-based fallback lookup in
         // _ensure_user_org_member uses this to find the same DB user even when
         // runtimeApiToken (and thus the uuid5-derived user_id) changes.
@@ -2486,6 +2492,86 @@ function createMainWindow() {
   return mainWindow;
 }
 
+// ── Application menu template ────────────────────────────────────────────────
+// One source of truth for the File/Edit/View/Window/Help menu. On macOS this
+// is set as the system menu bar; on Windows/Linux (frameless window) the same
+// template is popped up from the titlebar's ☰ button via wt:popupAppMenu.
+function buildAppMenuTemplate() {
+  const isMac = process.platform === 'darwin';
+  const appName = 'WatchTower';
+  const goTo = (path) => {
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      bringWindowToFront(mainWindow);
+      mainWindow.webContents
+        .executeJavaScript(`window.location.assign('${path}');`)
+        .catch(() => {});
+    }
+  };
+  return [
+    ...(isMac
+      ? [{
+          label: appName,
+          submenu: [
+            { role: 'about', label: `About ${appName}` },
+            { type: 'separator' },
+            { label: 'Settings…', accelerator: 'CmdOrCtrl+,', click: () => goTo('/settings') },
+            { type: 'separator' },
+            { role: 'services' },
+            { type: 'separator' },
+            { role: 'hide', label: `Hide ${appName}` },
+            { role: 'hideOthers' },
+            { role: 'unhide' },
+            { type: 'separator' },
+            { role: 'quit', label: `Quit ${appName}` },
+          ],
+        }]
+      : []),
+    {
+      label: 'File',
+      submenu: [
+        { label: 'New Site…', accelerator: 'CmdOrCtrl+N', click: () => goTo('/sites?new=1') },
+        { label: 'Settings', accelerator: isMac ? undefined : 'Ctrl+,', click: () => goTo('/settings') },
+        { type: 'separator' },
+        isMac ? { role: 'close' } : { role: 'quit', label: `Quit ${appName}` },
+      ],
+    },
+    {
+      label: 'Edit',
+      submenu: [
+        { role: 'undo' }, { role: 'redo' }, { type: 'separator' },
+        { role: 'cut' }, { role: 'copy' }, { role: 'paste' },
+        ...(isMac ? [{ role: 'selectAll' }] : [{ role: 'delete' }, { type: 'separator' }, { role: 'selectAll' }]),
+      ],
+    },
+    {
+      label: 'View',
+      submenu: [
+        { role: 'reload' }, { role: 'forceReload' }, { role: 'toggleDevTools' },
+        { type: 'separator' },
+        { role: 'resetZoom' }, { role: 'zoomIn' }, { role: 'zoomOut' },
+        { type: 'separator' },
+        { role: 'togglefullscreen' },
+      ],
+    },
+    {
+      label: 'Window',
+      submenu: [
+        { role: 'minimize' }, { role: 'zoom' },
+        ...(isMac
+          ? [{ type: 'separator' }, { role: 'front' }, { type: 'separator' }, { role: 'window' }]
+          : [{ role: 'close' }]),
+      ],
+    },
+    {
+      role: 'help',
+      submenu: [
+        { label: `${appName} on GitHub`, click: () => shell.openExternal('https://github.com/sinhaankur/WatchTower') },
+        { label: 'Open Diagnostics', click: () => goTo('/settings') },
+      ],
+    },
+  ];
+}
+
 // ── IPC window controls ──────────────────────────────────────────────────────
 ipcMain.on('wt:minimize', () => mainWindow?.minimize());
 ipcMain.on('wt:maximize', () => {
@@ -2494,6 +2580,21 @@ ipcMain.on('wt:maximize', () => {
 });
 ipcMain.on('wt:close', () => mainWindow?.close());
 ipcMain.handle('wt:isMaximized', () => mainWindow?.isMaximized() ?? false);
+
+// Pop up the app menu from the titlebar ☰ button (Windows/Linux, where the
+// frameless window has no OS menu bar). x/y are titlebar-relative; the menu
+// opens just under the button so it reads like a native menu bar dropdown.
+ipcMain.on('wt:popupAppMenu', (_event, pos = {}) => {
+  if (!mainWindow || mainWindow.isDestroyed()) return;
+  try {
+    const menu = Menu.buildFromTemplate(buildAppMenuTemplate());
+    const x = Number.isFinite(pos.x) ? Math.round(pos.x) : undefined;
+    const y = Number.isFinite(pos.y) ? Math.round(pos.y) : undefined;
+    menu.popup({ window: mainWindow, ...(x != null && y != null ? { x, y } : {}) });
+  } catch (e) {
+    console.warn('[WatchTower] failed to popup app menu:', e?.message || e);
+  }
+});
 
 // Native folder picker — used by the SetupWizard's "Local folder" source
 // option. A native dialog beats typing an absolute path manually: user
@@ -3624,77 +3725,15 @@ app.whenReady().then(async () => {
     // plus the WatchTower app menu. Roles are platform-aware so
     // Cmd+Q / Alt+F4 / etc. all work without us re-implementing them.
     try {
-      const isMac = process.platform === 'darwin';
-      const appName = 'WatchTower';
       app.setAboutPanelOptions({
-        applicationName: appName,
+        applicationName: 'WatchTower',
         applicationVersion: app.getVersion(),
         copyright: `© ${new Date().getFullYear()} WatchTower contributors`,
       });
-      const template = [
-        ...(isMac
-          ? [{
-              label: appName,
-              submenu: [
-                { role: 'about', label: `About ${appName}` },
-                { type: 'separator' },
-                { role: 'services' },
-                { type: 'separator' },
-                { role: 'hide', label: `Hide ${appName}` },
-                { role: 'hideOthers' },
-                { role: 'unhide' },
-                { type: 'separator' },
-                { role: 'quit', label: `Quit ${appName}` },
-              ],
-            }]
-          : []),
-        {
-          label: 'Edit',
-          submenu: [
-            { role: 'undo' }, { role: 'redo' }, { type: 'separator' },
-            { role: 'cut' }, { role: 'copy' }, { role: 'paste' },
-            ...(isMac ? [{ role: 'selectAll' }] : [{ role: 'delete' }, { type: 'separator' }, { role: 'selectAll' }]),
-          ],
-        },
-        {
-          label: 'View',
-          submenu: [
-            { role: 'reload' }, { role: 'forceReload' }, { role: 'toggleDevTools' },
-            { type: 'separator' },
-            { role: 'resetZoom' }, { role: 'zoomIn' }, { role: 'zoomOut' },
-            { type: 'separator' },
-            { role: 'togglefullscreen' },
-          ],
-        },
-        {
-          label: 'Window',
-          submenu: [
-            { role: 'minimize' }, { role: 'zoom' },
-            ...(isMac
-              ? [{ type: 'separator' }, { role: 'front' }, { type: 'separator' }, { role: 'window' }]
-              : [{ role: 'close' }]),
-          ],
-        },
-        {
-          role: 'help',
-          submenu: [
-            {
-              label: `${appName} on GitHub`,
-              click: () => shell.openExternal('https://github.com/sinhaankur/WatchTower'),
-            },
-            {
-              label: 'Open Diagnostics',
-              click: () => {
-                if (mainWindow && !mainWindow.isDestroyed()) {
-                  bringWindowToFront(mainWindow);
-                  mainWindow.webContents.executeJavaScript("window.location.assign('/settings');").catch(() => {});
-                }
-              },
-            },
-          ],
-        },
-      ];
-      Menu.setApplicationMenu(Menu.buildFromTemplate(template));
+      // macOS shows this in the system menu bar. On Windows/Linux the window
+      // is frameless, so the same template is popped up from the titlebar's
+      // menu button via the wt:popupAppMenu handler below.
+      Menu.setApplicationMenu(Menu.buildFromTemplate(buildAppMenuTemplate()));
     } catch (e) {
       console.warn('[WatchTower] failed to install application menu:', e?.message || e);
     }
