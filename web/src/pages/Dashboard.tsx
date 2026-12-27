@@ -8,6 +8,7 @@ import SystemResourceMonitor from '@/components/SystemResourceMonitor';
 import SelfHealingCard from '@/components/SelfHealingCard';
 import { SystemDiagram } from '@/components/SectionDiagrams';
 import { ConnectPrompt } from '@/components/ConnectPrompt';
+import { StatusDot as SharedStatusDot } from '@/components/ui/status-dot';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 type LocalProject = {
@@ -96,9 +97,16 @@ function StatCard({ label, value, sub, accent }: { label: string; value: string 
   );
 }
 
+// Bare running/stopped indicator — delegates to the shared StatusDot so the
+// dot's size + colors stay consistent with the rest of the app. No label here;
+// the surrounding text carries the meaning, so we pass an srLabel for a11y.
 function StatusDot({ running }: { running: boolean }) {
   return (
-    <span className={`inline-block w-2 h-2 rounded-full shrink-0 ${running ? 'bg-emerald-500 status-pulse' : 'bg-muted-foreground/40'}`} />
+    <SharedStatusDot
+      tone={running ? 'healthy' : 'idle'}
+      pulse={running}
+      srLabel={running ? 'Running' : 'Stopped'}
+    />
   );
 }
 

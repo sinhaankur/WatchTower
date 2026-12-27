@@ -6,6 +6,8 @@ import axios from 'axios';
 import apiClient from '@/lib/api';
 import { trackEvent } from '@/lib/analytics';
 import EmptyState from '@/components/EmptyState';
+import { StatusDot } from '@/components/ui/status-dot';
+import { deploymentStatusTone } from '@/components/ui/status-pill';
 
 /**
  * Overflow "⋯" menu for a project row. Keeps the primary actions (Deploy /
@@ -135,18 +137,6 @@ const USE_CASE_META: Record<Project['use_case'], { Icon: LucideIcon; label: stri
   docker_platform: { Icon: Container, label: 'Docker App',    color: 'bg-cyan-50 text-cyan-500 dark:text-cyan-400 border-cyan-500/30' },
 };
 
-// Calm, Tailscale-style status: a small colored DOT carries the meaning, the
-// label stays quiet (muted/foreground) — no loud boxed badge. One dot color
-// per state; text is never shouted.
-const STATUS_DOT: Record<string, string> = {
-  live:        'bg-emerald-500',
-  building:    'bg-blue-500 anim-pulse-soft',
-  deploying:   'bg-indigo-500 anim-pulse-soft',
-  pending:     'bg-amber-500',
-  failed:      'bg-red-500',
-  rolled_back: 'bg-muted-foreground/40',
-};
-
 // Translate a server failure `kind` into the one action most likely to fix it,
 // so a failed row answers "now what?" with a button, not just a log link.
 // Kinds come from watchtower/failure_analyzer.py (FailureKind). Anything we
@@ -192,13 +182,7 @@ function deduplicateProjects<T extends Project>(projects: T[]): T[] {
 }
 
 function Badge({ status }: { status: string }) {
-  const dot = STATUS_DOT[status.toLowerCase()] ?? 'bg-muted-foreground/40';
-  return (
-    <span className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-      <span className={`inline-block w-1.5 h-1.5 rounded-full shrink-0 ${dot}`} />
-      {status.replace(/_/g, ' ')}
-    </span>
-  );
+  return <StatusDot tone={deploymentStatusTone(status)} label={status.replace(/_/g, ' ')} />;
 }
 
 function fmtDate(s: string) {
@@ -495,10 +479,7 @@ const Applications = () => {
                           </Link>
                         )}
                         {!p.lastDeployment && (
-                          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-                            <span className="inline-block w-1.5 h-1.5 rounded-full shrink-0 bg-muted-foreground/40" />
-                            never deployed
-                          </span>
+                          <StatusDot tone="idle" label="never deployed" />
                         )}
                       </div>
                       {/* Inline failure diagnosis — the answer to "it failed,
