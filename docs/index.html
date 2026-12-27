@@ -71,20 +71,26 @@
        the Wt monogram colors — on a warm-white page. Matches the app's
        token system (brand red primary, brand yellow secondary). */
     :root {
-      --bg: #fffdf8;
-      --bg-soft: #faf5e9;
-      --ink: #0f172a;
-      --ink-dim: #5c6472;
-      --line: #ece5d6;
-      --accent: #b91c1c;
-      --accent-ink: #7f1d1d;
-      --brand-yellow: #fde68a;
-      --brand-red: #b91c1c;
-      --dark: #0f172a;
+      /* Dark, premium, technical. The whole page now lives on the deep slate
+         canvas the self-healing section proved out — developer-tool gravitas,
+         brand yellow/red as sharp accents against it. */
+      --bg: #0b1120;            /* deep slate base */
+      --bg-soft: #111a2e;       /* raised surface (cards, code, nav) */
+      --bg-raised: #16213a;     /* a second lift for emphasis blocks */
+      --ink: #f1f5f9;           /* primary text on dark */
+      --ink-dim: #9fb0cc;       /* secondary text */
+      --muted: #7183a3;         /* tertiary / captions */
+      --line: #22304d;          /* hairline borders on dark */
+      --line-soft: #1a2639;
+      --accent: #ef4444;        /* brand red, brighter for dark */
+      --accent-ink: #dc2626;
+      --brand-yellow: #fcd34d;  /* brand yellow, brighter for dark */
+      --brand-red: #ef4444;
+      --dark: #0b1120;
       --dark-ink: #e2e8f0;
       --dark-dim: #8fa0bf;
-      --ok: #10b981;
-      --radius: 14px;
+      --ok: #34d399;
+      --radius: 16px;
       --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
     }
 
@@ -97,8 +103,8 @@
     body {
       margin: 0;
       background:
-        radial-gradient(1100px 520px at 88% -5%, rgba(253, 230, 138, 0.38), transparent 62%),
-        radial-gradient(720px 420px at -8% 12%, rgba(185, 28, 28, 0.05), transparent 60%),
+        radial-gradient(1100px 560px at 86% -8%, rgba(252, 211, 77, 0.10), transparent 60%),
+        radial-gradient(820px 480px at -8% 10%, rgba(239, 68, 68, 0.10), transparent 58%),
         var(--bg);
       color: var(--ink);
       font-family: "DM Sans", system-ui, -apple-system, sans-serif;
@@ -161,7 +167,7 @@
       position: sticky;
       top: 0;
       z-index: 50;
-      background: rgba(255, 253, 248, 0.88);
+      background: rgba(11, 17, 32, 0.82);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--line);
     }
@@ -244,7 +250,7 @@
       padding: 8px 18px 8px 20px;
       border-radius: 999px;
       border: 1px solid var(--line);
-      background: rgba(255, 255, 255, 0.7);
+      background: var(--bg-soft);
       color: var(--muted);
       font-size: 0.86rem;
       font-weight: 600;
@@ -554,7 +560,7 @@
       grid-template-columns: 130px 1fr 1fr;
       gap: 28px;
       align-items: center;
-      background: #fff;
+      background: var(--bg-soft);
       border: 1px solid var(--line);
       border-radius: var(--radius);
       padding: 36px 40px;
@@ -599,8 +605,9 @@
 
     /* ── Self-heal (dark showcase) ───────────────────────────────── */
     .heal {
-      background: var(--dark);
-      color: var(--dark-ink);
+      background: var(--bg-soft);
+      color: var(--ink);
+      border: 1px solid var(--line);
       border-radius: 24px;
       padding: 90px 0;
       margin: 0 16px;
@@ -663,7 +670,7 @@
       gap: 18px;
     }
     .card {
-      background: #fff;
+      background: var(--bg-soft);
       border: 1px solid var(--line);
       border-radius: var(--radius);
       padding: 30px;
@@ -695,7 +702,7 @@
       width: 100%;
       border-collapse: collapse;
       font-size: 0.95rem;
-      background: #fff;
+      background: var(--bg-soft);
       border: 1px solid var(--line);
       border-radius: var(--radius);
       overflow: hidden;
@@ -715,8 +722,11 @@
     }
     .compare tbody tr:last-child td { border-bottom: none; }
     .compare td:first-child { color: var(--ink-dim); }
+    .compare thead th:first-child { color: var(--ink); }
+    .compare thead th.wt-col { color: var(--brand-yellow); background: rgba(252, 211, 77, 0.08); }
     .compare .win { font-weight: 800; }
-    .compare .win td { background: rgba(185, 28, 28, 0.05); color: var(--ink); }
+    .compare .win td { background: rgba(239, 68, 68, 0.08); color: var(--ink); }
+    .compare td.wt-cell { background: rgba(252, 211, 77, 0.06); font-weight: 700; color: var(--ink); }
     .footnote { font-size: 0.8rem; color: var(--ink-dim); margin-top: 14px; }
 
     /* ── Pricing teaser ───────────────────────────────────────────── */
@@ -726,7 +736,7 @@
       gap: 18px;
     }
     .price-card {
-      background: #fff;
+      background: var(--bg-soft);
       border: 1px solid var(--line);
       border-radius: var(--radius);
       padding: 36px;
