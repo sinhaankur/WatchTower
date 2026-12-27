@@ -17,6 +17,7 @@ import {
   ManagedDbDiagram,
   ReplicationDiagram,
 } from '@/components/SectionDiagrams';
+import EmptyState from '@/components/EmptyState';
 import {
   type BackupSchedule,
   type DetectedDatabase,
@@ -129,6 +130,7 @@ export default function ManagedDatabases() {
             runtime={runtime}
             data={managed.data}
             isLoading={managed.isLoading}
+            onCreate={() => setShowCreate(true)}
           />
         )}
 
@@ -136,6 +138,7 @@ export default function ManagedDatabases() {
           <ExternalTabContent
             data={external.data}
             isLoading={external.isLoading}
+            onCreate={() => setShowCreateExternal(true)}
           />
         )}
       </main>
@@ -306,10 +309,12 @@ function ManagedTabContent({
   runtime,
   data,
   isLoading,
+  onCreate,
 }: {
   runtime: { available: boolean; tailscale_ip?: string | null; tailscale_connected?: boolean } | undefined;
   data: ManagedDatabase[] | undefined;
   isLoading: boolean;
+  onCreate: () => void;
 }) {
   return (
     <>
@@ -338,11 +343,20 @@ function ManagedTabContent({
       )}
 
       {!isLoading && data && data.length === 0 && (
-        <div className="rounded-xl border border-border bg-card p-8 text-center text-sm text-muted-foreground">
-          <p className="font-semibold text-foreground">No managed databases yet</p>
-          <p className="mt-1 text-xs">
-            Click <span className="font-semibold">+ New Database</span> to spin one up in Podman.
-          </p>
+        <div className="rounded-xl border border-border bg-card">
+          <EmptyState
+            title="Spin up your first database"
+            description="Postgres, MySQL, MariaDB, Mongo, or Redis as a rootless Podman pod — WatchTower auto-wires the connection string and schedules backups."
+            action={
+              <button
+                type="button"
+                onClick={onCreate}
+                className="rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-retro hover:bg-primary/90 transition-colors"
+              >
+                + New database
+              </button>
+            }
+          />
         </div>
       )}
 
@@ -360,9 +374,11 @@ function ManagedTabContent({
 function ExternalTabContent({
   data,
   isLoading,
+  onCreate,
 }: {
   data: ExternalDatabase[] | undefined;
   isLoading: boolean;
+  onCreate: () => void;
 }) {
   return (
     <>
@@ -374,11 +390,20 @@ function ExternalTabContent({
       )}
 
       {!isLoading && data && data.length === 0 && (
-        <div className="rounded-xl border border-border bg-card p-8 text-center text-sm text-muted-foreground">
-          <p className="font-semibold text-foreground">No external databases yet</p>
-          <p className="mt-1 text-xs">
-            Point WatchTower at a database you already run (RDS, Supabase, NAS, another PC).
-          </p>
+        <div className="rounded-xl border border-border bg-card">
+          <EmptyState
+            title="Connect a database you already run"
+            description="Point WatchTower at an existing database — RDS, Supabase, a NAS, or another PC — to manage and back it up alongside everything else."
+            action={
+              <button
+                type="button"
+                onClick={onCreate}
+                className="rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-retro hover:bg-primary/90 transition-colors"
+              >
+                + Connect database
+              </button>
+            }
+          />
         </div>
       )}
 

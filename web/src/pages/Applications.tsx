@@ -1,11 +1,13 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link /*, useNavigate*/ } from 'react-router-dom';
-import { AlertTriangle, ArrowRight, Container, Eraser, Globe, MoreHorizontal, Trash2, Zap, type LucideIcon } from 'lucide-react';
+import { AlertTriangle, ArrowRight, Container, Eraser, Github, Globe, MoreHorizontal, RefreshCw, Trash2, Zap, type LucideIcon } from 'lucide-react';
 import axios from 'axios';
 import apiClient from '@/lib/api';
 import { trackEvent } from '@/lib/analytics';
 import EmptyState from '@/components/EmptyState';
+import { StatusDot } from '@/components/ui/status-dot';
+import { deploymentStatusTone } from '@/components/ui/status-pill';
 
 /**
  * Overflow "⋯" menu for a project row. Keeps the primary actions (Deploy /
@@ -135,16 +137,27 @@ const USE_CASE_META: Record<Project['use_case'], { Icon: LucideIcon; label: stri
   docker_platform: { Icon: Container, label: 'Docker App',    color: 'bg-cyan-50 text-cyan-500 dark:text-cyan-400 border-cyan-500/30' },
 };
 
-// Calm, Tailscale-style status: a small colored DOT carries the meaning, the
-// label stays quiet (muted/foreground) — no loud boxed badge. One dot color
-// per state; text is never shouted.
-const STATUS_DOT: Record<string, string> = {
-  live:        'bg-emerald-500',
-  building:    'bg-blue-500 anim-pulse-soft',
-  deploying:   'bg-indigo-500 anim-pulse-soft',
-  pending:     'bg-amber-500',
-  failed:      'bg-red-500',
-  rolled_back: 'bg-muted-foreground/40',
+// Translate a server failure `kind` into the one action most likely to fix it,
+// so a failed row answers "now what?" with a button, not just a log link.
+// Kinds come from watchtower/failure_analyzer.py (FailureKind). Anything we
+// don't have a specific fix for falls through to Retry + View log.
+const FIX_HINT: Record<string, { hint: string; action?: 'reconnect-github' }> = {
+  git_auth_failed: {
+    hint: 'GitHub access failed — reconnect GitHub, then redeploy.',
+    action: 'reconnect-github',
+  },
+  artifact_missing: {
+    hint: 'The publish directory didn’t match the build output. Check your output folder (often “dist” or “build”).',
+  },
+  missing_env_var: {
+    hint: 'A required environment variable is missing. Add it in the project’s settings, then redeploy.',
+  },
+  tool_missing: {
+    hint: 'A build tool wasn’t found on this machine. Install it, then redeploy.',
+  },
+  disk_full: {
+    hint: 'The machine ran out of disk space. Free some space, then redeploy.',
+  },
 };
 
 /**
@@ -169,13 +182,7 @@ function deduplicateProjects<T extends Project>(projects: T[]): T[] {
 }
 
 function Badge({ status }: { status: string }) {
-  const dot = STATUS_DOT[status.toLowerCase()] ?? 'bg-muted-foreground/40';
-  return (
-    <span className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-      <span className={`inline-block w-1.5 h-1.5 rounded-full shrink-0 ${dot}`} />
-      {status.replace(/_/g, ' ')}
-    </span>
-  );
+  return <StatusDot tone={deploymentStatusTone(status)} label={status.replace(/_/g, ' ')} />;
 }
 
 function fmtDate(s: string) {
@@ -438,10 +445,15 @@ const Applications = () => {
               const inProgress = ['pending', 'building', 'deploying'].includes(
                 p.lastDeployment?.status.toLowerCase() ?? ''
               );
+              const isFailed = p.lastDeployment?.status.toLowerCase() === 'failed';
               return (
                 <div
                   key={p.id}
-                  className="rounded-xl border border-border bg-card hover:border-destructive/30 transition-colors shadow-sm overflow-hidden"
+                  className={`rounded-xl border bg-card transition-colors shadow-sm overflow-hidden ${
+                    isFailed
+                      ? 'border-destructive/30 hover:border-destructive/50'
+                      : 'border-border hover:border-accent/40'
+                  }`}
                 >
                   <div className="px-5 py-4 flex items-start justify-between gap-4">
                     {/* Left: name + meta */}
@@ -450,7 +462,7 @@ const Applications = () => {
                         <meta.Icon className="h-4 w-4 text-muted-foreground shrink-0" aria-hidden />
                         <Link
                           to={`/projects/${p.id}`}
-                          className="font-semibold text-foreground hover:text-destructive transition-colors truncate"
+                          className="font-semibold text-foreground hover:text-foreground/70 transition-colors truncate"
                         >
                           {p.name}
                         </Link>
@@ -467,28 +479,53 @@ const Applications = () => {
                           </Link>
                         )}
                         {!p.lastDeployment && (
-                          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-                            <span className="inline-block w-1.5 h-1.5 rounded-full shrink-0 bg-muted-foreground/40" />
-                            never deployed
-                          </span>
+                          <StatusDot tone="idle" label="never deployed" />
                         )}
                       </div>
                       {/* Inline failure diagnosis — the answer to "it failed,
-                          now what?" belongs on the card, not two clicks away. */}
-                      {p.lastDeployment?.status.toLowerCase() === 'failed' && diagnoses[p.id] && (
-                        <div className="mt-2 flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-red-900">
-                          <AlertTriangle className="h-3.5 w-3.5 shrink-0 mt-0.5 text-destructive" aria-hidden />
-                          <span className="min-w-0">
-                            {diagnoses[p.id].cause}{' '}
-                            <Link
-                              to={`/deployments/${p.lastDeployment.id}`}
-                              className="font-semibold underline whitespace-nowrap hover:text-destructive"
-                            >
-                              View log →
-                            </Link>
-                          </span>
-                        </div>
-                      )}
+                          now what?" belongs on the card, not two clicks away.
+                          Full plain-language cause (never clipped) + the one fix
+                          most likely to help + actions (Reconnect / Retry / Log). */}
+                      {p.lastDeployment?.status.toLowerCase() === 'failed' && diagnoses[p.id] && (() => {
+                        const dx = diagnoses[p.id];
+                        const fix = FIX_HINT[dx.kind];
+                        const depId = p.lastDeployment!.id;
+                        return (
+                          <div className="mt-2 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2.5 text-xs text-foreground">
+                            <div className="flex items-start gap-2">
+                              <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5 text-destructive" aria-hidden />
+                              <div className="min-w-0 flex-1">
+                                <p className="font-medium text-destructive">{dx.cause}</p>
+                                {fix && <p className="mt-1 text-muted-foreground">{fix.hint}</p>}
+                                <div className="mt-2 flex items-center gap-2 flex-wrap">
+                                  {fix?.action === 'reconnect-github' && (
+                                    <Link
+                                      to="/login"
+                                      className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-md bg-primary text-primary-foreground font-semibold hover:bg-primary/90 transition-colors"
+                                    >
+                                      <Github className="h-3.5 w-3.5" aria-hidden /> Reconnect GitHub
+                                    </Link>
+                                  )}
+                                  <button
+                                    type="button"
+                                    onClick={() => void triggerDeploy(p.id, p.repo_branch)}
+                                    disabled={p.deploying}
+                                    className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-md border border-border bg-card text-foreground font-medium hover:bg-muted transition-colors disabled:opacity-50"
+                                  >
+                                    <RefreshCw className="h-3.5 w-3.5" aria-hidden /> Retry deploy
+                                  </button>
+                                  <Link
+                                    to={`/deployments/${depId}`}
+                                    className="inline-flex items-center gap-1 h-7 px-2 rounded-md text-muted-foreground font-medium hover:text-foreground hover:bg-muted transition-colors"
+                                  >
+                                    View log →
+                                  </Link>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })()}
                       <div className="mt-1.5 flex items-center gap-3 text-xs text-muted-foreground flex-wrap">
                         {p.repo_url && /^https?:\/\//i.test(p.repo_url) ? (
                           <a

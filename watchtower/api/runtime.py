@@ -1203,8 +1203,14 @@ async def runtime_environment():
     env = os.getenv("WATCHTOWER_ENV", "production").lower()
     insecure_dev_auth = os.getenv("WATCHTOWER_ALLOW_INSECURE_DEV_AUTH", "false").lower() == "true"
 
+    # The Electron desktop app sets WATCHTOWER_LAUNCH explicitly when it spawns
+    # this backend — authoritative, so a relocated .app or a dev-spawned Python
+    # never falls through to "unknown". Otherwise guess from the exe path.
+    launch = os.getenv("WATCHTOWER_LAUNCH", "").strip().lower()
     exe_path = sys.executable.lower()
-    if "/applications/watchtower.app/" in exe_path:
+    if launch:
+        mode = launch
+    elif "/applications/watchtower.app/" in exe_path:
         mode = "desktop"
     elif "/.local/pipx/" in exe_path:
         mode = "pipx"
