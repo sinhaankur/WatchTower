@@ -2,10 +2,7 @@ import { ReactNode, useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 // One consistent, professional icon set (lucide) — replaces the hand-drawn
 // inline SVGs so every icon shares the same weight, grid, and style.
-import {
-  LayoutDashboard, Globe, Server, Database, Puzzle, Settings as SettingsIcon,
-  Layers, Boxes, Radio, Users, ScrollText, Plus,
-} from 'lucide-react';
+import { Plus } from 'lucide-react';
 import BrandLogo from './BrandLogo';
 import TitleBar from './TitleBar';
 import { useUpdateCheck, useActiveDeploymentCount, useHealingConfig, useSelfUpdateStatus, useSelfUpdate } from '@/hooks/queries';
@@ -13,6 +10,7 @@ import { CommandPalette, openCommandPalette } from './CommandPalette';
 import { UserMenu } from './UserMenu';
 import { ConnectionStatus } from './ConnectionStatus';
 import { TopBarStatus } from './TopBarStatus';
+import { MAIN_NAV_ITEMS, ADVANCED_ITEMS, type NavItem as NavItemType } from '@/lib/nav-items';
 
 const UPDATE_BANNER_DISMISSED_KEY = 'watchtower:updateBannerDismissed';
 const MORE_NAV_OPEN_KEY = 'watchtower:moreNavOpen';
@@ -158,7 +156,8 @@ function IconBug() {
 }
 
 // ── Navigation structure ──────────────────────────────────────────────────────
-type NavItem = { path: string; label: string; Icon: typeof LayoutDashboard };
+// Nav items live in lib/nav-items (shared with the titlebar app launcher).
+type NavItem = NavItemType;
 
 // Antenna / broadcast icon for Remote Access — communicates "expose this
 // machine to the outside" without leaning on a generic globe (which we
@@ -195,30 +194,7 @@ type NavItem = { path: string; label: string; Icon: typeof LayoutDashboard };
 // "Report Bug" lives in the footer — it's support, not a workspace.
 type NavGroup = { label: string; items: NavItem[] };
 
-const NAV_GROUPS: NavGroup[] = [
-  {
-    label: 'Main',
-    items: [
-      { path: '/',                  label: 'Dashboard', Icon: LayoutDashboard },
-      { path: '/applications',      label: 'Sites',     Icon: Globe },
-      { path: '/servers',           label: 'Servers',   Icon: Server },
-      { path: '/managed-databases', label: 'Databases', Icon: Database },
-      { path: '/integrations',      label: 'Integrations', Icon: Puzzle },
-      { path: '/settings',          label: 'Settings',  Icon: SettingsIcon },
-    ],
-  },
-];
-
-// Collapsed under "More ▸". Advanced / occasional surfaces — everything still
-// reachable, just not in the first-run field of view.
-const ADVANCED_ITEMS: NavItem[] = [
-  { path: '/templates',        label: 'Templates',     Icon: Layers },
-  { path: '/services',         label: 'Catalog',       Icon: Puzzle },
-  { path: '/local-containers', label: 'Containers',    Icon: Boxes },
-  { path: '/remote-access',    label: 'Remote Access', Icon: Radio },
-  { path: '/team',             label: 'Team',          Icon: Users },
-  { path: '/audit',            label: 'Audit Log',     Icon: ScrollText },
-];
+const NAV_GROUPS: NavGroup[] = [{ label: 'Main', items: MAIN_NAV_ITEMS }];
 
 // A small, opinionated section header. Slate-400 + uppercase +
 // letter-spaced is the classic SaaS-sidebar pattern (Linear, Vercel,

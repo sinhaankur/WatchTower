@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import BrandLogo from './BrandLogo';
+import AppLauncher from './AppLauncher';
 
 // Detect Electron environment
 const electronAPI = typeof window !== 'undefined' ? (window as any).electronAPI : null;
@@ -113,6 +114,9 @@ export default function TitleBar() {
           WatchTower
         </span>
       </div>
+
+      {/* App-grid launcher — quick jump to any section */}
+      <AppLauncher />
 
       {/* Spacer fills the drag region */}
       <div className="flex-1" />
