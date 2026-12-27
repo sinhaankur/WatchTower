@@ -851,6 +851,7 @@
       <nav class="nav-links" aria-label="Site">
         <a href="/WatchTower/features/">Features</a>
         <a href="#how">How it works</a>
+        <a class="nav-secondary" href="#trust">Security</a>
         <a href="#install">Install</a>
         <a class="nav-secondary" href="/WatchTower/how-it-works/">Under the hood</a>
         <a href="/WatchTower/compare/">Compare</a>
@@ -1180,6 +1181,55 @@
         </div>
       </section>
     </div>
+
+    <!-- ── Trust / security ──────────────────────────────────────── -->
+    <section class="heal" id="trust">
+      <div class="wrap">
+        <p class="kicker reveal">Don&rsquo;t take it on faith</p>
+        <h2 class="headline reveal" style="--d:60ms;">Built to be verified, not trusted.</h2>
+        <p class="lede reveal" style="--d:120ms;">
+          WatchTower runs unattended on your own machine and can fix things on its
+          own — so the burden of proof is on the software. Every claim here is
+          enforced by a test or a scan, and the whole codebase is public.
+        </p>
+
+        <div class="heal-grid">
+          <article class="heal-card reveal">
+            <h3>No telemetry, ever</h3>
+            <p>Fully self-hosted. Your code, data, and metrics never leave your
+            hardware &mdash; there is no phone-home of any kind.</p>
+          </article>
+          <article class="heal-card reveal" style="--d:70ms;">
+            <h3>The AI acts as you &mdash; no more</h3>
+            <p>Autonomy ships <em>off</em>. Fixes wait in your approval queue; the agent
+            has no privilege-escalation path, a read-only mode, and kill switches.</p>
+          </article>
+          <article class="heal-card reveal" style="--d:140ms;">
+            <h3>Prompt-injection safe by design</h3>
+            <p>The risky steps are deterministic &mdash; the LLM only <em>explains</em>, it
+            never executes. A poisoned log can&rsquo;t trick it into running a command.</p>
+          </article>
+          <article class="heal-card reveal" style="--d:210ms;">
+            <h3>Secrets encrypted, actions audited</h3>
+            <p>Tokens and keys are Fernet-encrypted, never logged. An append-only audit
+            log records who did what &mdash; update and delete are blocked (tested).</p>
+          </article>
+          <article class="heal-card reveal" style="--d:280ms;">
+            <h3>Hardened &amp; scanned every change</h3>
+            <p>SSRF, path-traversal, and shell-injection guards in code; Trivy + CodeQL
+            fail the build on a HIGH/CRITICAL vulnerability on every pull request.</p>
+          </article>
+          <article class="heal-card reveal" style="--d:350ms;">
+            <h3>Yours to leave with</h3>
+            <p>State lives in standard SQLite (or your Postgres). Built-in backup and
+            export &mdash; walk away any time with everything you brought.</p>
+          </article>
+        </div>
+        <p class="reveal" style="--d:400ms; margin-top: 22px;">
+          <a href="/WatchTower/features/#trust" style="color: var(--brand-yellow); font-weight: 600; text-decoration: none;">See the full security model &rarr;</a>
+        </p>
+      </div>
+    </section>
 
     <!-- ── Install (every way in) ─────────────────────────────────── -->
     <div class="wrap">
