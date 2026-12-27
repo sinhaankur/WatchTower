@@ -1153,22 +1153,29 @@
             <thead>
               <tr>
                 <th></th>
-                <th>WatchTower</th>
+                <th class="wt-col">WatchTower</th>
                 <th>Coolify</th>
                 <th>Dokploy</th>
                 <th>Umbrel / CasaOS</th>
               </tr>
             </thead>
             <tbody>
-              <tr><td>Deploy from GitHub</td><td>✅</td><td>✅</td><td>✅</td><td>partial</td></tr>
-              <tr><td>One-click databases</td><td>✅</td><td>✅</td><td>✅</td><td>✅</td></tr>
-              <tr class="win"><td>Self-heals a failed deploy</td><td>✅</td><td>❌</td><td>❌</td><td>❌</td></tr>
-              <tr><td>Built for your own PC (not a VPS)</td><td>✅</td><td>VPS-first</td><td>VPS-first</td><td>✅</td></tr>
-              <tr><td>Rootless (no root Docker daemon)</td><td>✅ Podman</td><td>❌</td><td>❌</td><td>❌</td></tr>
-              <tr><td>Private by default (Tailscale)</td><td>✅ built-in</td><td>add-on</td><td>add-on</td><td>add-on</td></tr>
+              <tr><td>Deploy from GitHub</td><td class="wt-cell">✅</td><td>✅</td><td>✅</td><td>partial</td></tr>
+              <tr><td>One-click managed databases</td><td class="wt-cell">✅</td><td>✅</td><td>✅</td><td>✅</td></tr>
+              <tr class="win"><td>Self-heals a failed deploy</td><td class="wt-cell">✅</td><td>❌</td><td>❌</td><td>❌</td></tr>
+              <tr><td>Built for your own PC (not a VPS)</td><td class="wt-cell">✅</td><td>VPS-first</td><td>VPS-first</td><td>✅</td></tr>
+              <tr><td>Rootless (no root Docker daemon)</td><td class="wt-cell">✅ Podman</td><td>❌ root Docker</td><td>❌</td><td>❌ Docker</td></tr>
+              <tr><td>Private by default (Tailscale)</td><td class="wt-cell">✅ built-in</td><td>add-on</td><td>add-on</td><td>add-on</td></tr>
+              <tr><td>Free edge CDN per site (one toggle)</td><td class="wt-cell">✅ Cloudflare</td><td>manual</td><td>manual</td><td>❌</td></tr>
+              <tr><td>Off-host backups across your devices</td><td class="wt-cell">✅ built-in</td><td>add-on</td><td>add-on</td><td>partial</td></tr>
+              <tr><td>Live multi-device mesh + failover</td><td class="wt-cell">✅ SWIM</td><td>❌</td><td>Swarm</td><td>❌</td></tr>
+              <tr><td>Bring-your-own local LLM (Ollama/LM&nbsp;Studio)</td><td class="wt-cell">✅</td><td>partial</td><td>❌</td><td>❌</td></tr>
+              <tr><td>No telemetry, ever</td><td class="wt-cell">✅</td><td>opt-out</td><td>opt-out</td><td>varies</td></tr>
+              <tr><td>Desktop app</td><td class="wt-cell">✅</td><td>❌</td><td>❌</td><td>❌</td></tr>
+              <tr class="win"><td>Control-plane footprint (idle)</td><td class="wt-cell">~35&nbsp;MB</td><td>~2&nbsp;GB</td><td>~2&nbsp;GB</td><td>full OS image</td></tr>
             </tbody>
           </table>
-          <p class="footnote">Reflects public feature sets as of mid-2026.</p>
+          <p class="footnote">Reflects public feature sets as of late 2026. WatchTower is younger than Coolify — its edge is self-healing, rootless operation on your own hardware, and a tiny footprint, not breadth or years of hardening.</p>
         </div>
       </section>
     </div>
