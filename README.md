@@ -42,6 +42,8 @@
 Coolify, Dokploy, Umbrel, and CasaOS all let you self-host. **None repair a broken deployment for you.** WatchTower does.
 
 - **Self-healing deployments** — on a failed deploy (port conflict, registry flake, OOM, build error) it classifies the cause, applies a safe fix, and retries. What it can't fix safely is queued with an AI root-cause analysis.
+- **Fast everywhere, from one home box** — put a free Cloudflare edge in front of a site (one toggle) and your uplink serves each asset once while the edge serves it to the world; the hashed-asset cache contract means zero revalidation round-trips. Every deploy auto-purges the edge, so a fix is live immediately — never a stale page.
+- **Resilient across your machines** — your devices form a live mesh (SWIM gossip over the tailnet); if a box drops, a standby is already up, so serving continues. *(Zero-downtime **blue-green** deploys are on the roadmap — see [docs/FAST_UNINTERRUPTED_CDN.md](docs/FAST_UNINTERRUPTED_CDN.md).)*
 - **Your hardware, not a rented VPS** — runs on the machine you already own. No monthly bill, no usage surprises.
 - **Rootless and private** — Podman-first (no root Docker daemon), reachable over your own Tailscale tailnet. Nothing is public until you say so.
 - **Batteries included** — one-click databases (Postgres, MySQL, MariaDB, MongoDB, Redis) with auto-wired connection strings, scheduled + off-host backups, GitHub push-to-deploy, and an app catalog.
@@ -170,6 +172,7 @@ Two rows do the work. **Only WatchTower diagnoses and repairs a failed deploymen
 | What's new | [CHANGELOG](CHANGELOG.md) · [Releases](https://github.com/sinhaankur/WatchTower/releases) |
 | Quick reference | [docs/QUICK_REFERENCE.md](docs/QUICK_REFERENCE.md) |
 | Container auto-update service (config + troubleshooting) | [docs/CONTAINER_UPDATE_SERVICE.md](docs/CONTAINER_UPDATE_SERVICE.md) |
+| Fast & uninterrupted serving (CDN · blue-green · mesh) | [docs/FAST_UNINTERRUPTED_CDN.md](docs/FAST_UNINTERRUPTED_CDN.md) · [docs/CDN_STRATEGY.md](docs/CDN_STRATEGY.md) |
 | Tiny local LLMs for self-heal analysis | [docs/TINY_LLM_GUIDE.md](docs/TINY_LLM_GUIDE.md) |
 | High availability | [docs/HA_PODMAN_WATCHTOWER.md](docs/HA_PODMAN_WATCHTOWER.md) |
 | Research → feature ideas (P2P mesh, self-healing, edge caching) | [docs/RESEARCH_IDEAS.md](docs/RESEARCH_IDEAS.md) |

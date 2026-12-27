@@ -639,6 +639,10 @@
     }
     .heal-card h3 { margin: 0 0 8px; font-size: 1.05rem; color: #fff; letter-spacing: -0.01em; }
     .heal-card p { margin: 0; font-size: 0.92rem; color: var(--dark-dim); }
+    .soon { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px;
+            font-size: 0.62rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase;
+            vertical-align: middle; color: var(--brand-yellow);
+            background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14); }
     .pulse-dot {
       display: inline-block;
       width: 8px; height: 8px;
@@ -1017,6 +1021,46 @@
             <h3>Asks when it shouldn't guess</h3>
             <p>Anything it can't safely auto-fix waits in your approval queue with an AI
             root-cause analysis attached.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Fast & uninterrupted ──────────────────────────────────── -->
+    <section class="heal" id="fast">
+      <div class="wrap">
+        <p class="kicker reveal">And it serves like a real cloud</p>
+        <h2 class="headline reveal" style="--d:60ms;">Fast everywhere. Doesn&rsquo;t blink.</h2>
+        <p class="lede reveal" style="--d:120ms;">
+          A home box is one machine in one place. WatchTower makes it behave like a
+          fleet &mdash; close to every visitor, and still serving while it updates or
+          a machine drops.
+        </p>
+
+        <div class="heal-flow reveal" style="--d:160ms;" role="img" aria-label="A visitor is served from the Cloudflare edge, backed by your mesh of machines">
+          <span class="heal-node good"><span class="pulse-dot"></span>visitor</span>
+          <span class="heal-arrow">→</span>
+          <span class="heal-node">edge cache (free)</span>
+          <span class="heal-arrow">→</span>
+          <span class="heal-node">your mesh of machines</span>
+        </div>
+
+        <div class="heal-grid">
+          <article class="heal-card reveal">
+            <h3>Fast everywhere</h3>
+            <p>One toggle puts a free Cloudflare edge in front: your uplink serves each
+            asset once, the edge serves it to the world. Every deploy auto-purges the
+            edge, so a fix is live immediately &mdash; never a stale page.</p>
+          </article>
+          <article class="heal-card reveal" style="--d:80ms;">
+            <h3>Doesn&rsquo;t blink when a machine dies</h3>
+            <p>Your devices form a live mesh. If one drops, a standby is already up and
+            serving &mdash; and the edge covers the seconds in between.</p>
+          </article>
+          <article class="heal-card reveal" style="--d:160ms;">
+            <h3>Zero-downtime deploys <span class="soon">on the way</span></h3>
+            <p>Blue-green cutover: the new version is started and health-checked before
+            the old one steps aside, so not a single request is dropped. On the roadmap.</p>
           </article>
         </div>
       </div>
