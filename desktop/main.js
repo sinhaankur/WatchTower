@@ -3481,6 +3481,19 @@ function cleanDeviceName(name) {
     .trim() || 'This device';
 }
 
+// Normalize the stored display name for the tray header. Older installs seeded
+// a generic "WatchTower Developer" row before the honest "Local admin" default;
+// those DB rows persist, so the tray would still show the stale placeholder.
+// Map the known legacy placeholder(s) to the clean label so every existing
+// user gets the right header without a data migration.
+const LEGACY_NAME_PLACEHOLDERS = new Set(['watchtower developer', 'developer']);
+function cleanIdentityName(name) {
+  if (!name) return null;
+  const trimmed = String(name).trim();
+  if (LEGACY_NAME_PLACEHOLDERS.has(trimmed.toLowerCase())) return 'Local admin';
+  return trimmed || null;
+}
+
 // Build the tray menu from live backend state, in the shape of the Tailscale
 // menu-bar dropdown: running status + identity at the top, this machine's
 // node, the few actions that matter, then Settings / Open / Quit. Re-run on
@@ -3504,10 +3517,12 @@ async function buildTrayMenu() {
   //     LOCAL token, so `me` is usually non-null even when logged out — the real
   //     signal is is_github_authenticated, not the mere presence of `me`.
   const signedIn = !!(me && me.is_github_authenticated);
-  const identity = signedIn ? (me.email || me.name) : null;
+  const cleanName = cleanIdentityName(me && me.name);
+  const identity = signedIn ? (me.email || cleanName) : null;
   // Personal headline — the user's name if we have one (user-settable, works
   // without GitHub), else the app name. Keeps the menu personal + light.
-  const displayName = (me && (me.name || me.email)) || null;
+  // Legacy "WatchTower Developer" rows normalize to "Local admin".
+  const displayName = cleanName || (me && me.email) || null;
   const headerLabel = displayName || 'WatchTower';
 
   // "This Device" line — Tailscale-style: a CLEAN hostname + IP inline. Strip
