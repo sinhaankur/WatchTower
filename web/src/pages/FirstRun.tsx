@@ -106,14 +106,20 @@ export default function FirstRun() {
     return repos.filter((r) => r.full_name.toLowerCase().includes(q)).slice(0, 30);
   }, [repos, repoQuery]);
 
-  const deploy = async () => {
-    if (!looksLikeRepo(repoUrl)) {
+  // A guaranteed-public, build-free static site so a brand-new user's FIRST
+  // deploy always succeeds — the "aha" moment. (Empty-state-as-onboarding:
+  // show the product full, not bare. See UX_PLAYBOOK §1.)
+  const SAMPLE_REPO = 'https://github.com/sinhaankur/roman-island';
+
+  const deploy = async (overrideUrl?: string) => {
+    const raw = overrideUrl ?? repoUrl;
+    if (!looksLikeRepo(raw)) {
       setError('Enter a GitHub repository, e.g. github.com/you/my-site');
       return;
     }
     setError(null);
     setPhase('preparing');
-    const url = normalizeRepoUrl(repoUrl);
+    const url = normalizeRepoUrl(raw);
     const name = projectNameFromRepo(url);
 
     try {
@@ -273,6 +279,22 @@ export default function FirstRun() {
           <p className="text-xs text-muted-foreground text-center">
             Takes about a minute. You’ll watch it build and go live on the next screen.
           </p>
+
+          {/* No repo handy? Ship a sample so the very first deploy always works. */}
+          <div className="relative flex items-center justify-center">
+            <span className="h-px flex-1 bg-border" />
+            <span className="px-3 text-[11px] uppercase tracking-wider text-muted-foreground/70">or</span>
+            <span className="h-px flex-1 bg-border" />
+          </div>
+          <button
+            type="button"
+            onClick={() => void deploy(SAMPLE_REPO)}
+            disabled={phase !== 'idle'}
+            className="w-full flex items-center justify-center gap-2 rounded-lg border border-border bg-card hover:bg-muted text-foreground text-sm font-medium py-2.5 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            Deploy a sample site
+            <span className="text-xs text-muted-foreground">— no repo needed</span>
+          </button>
         </div>
 
         {/* Escape hatches */}
