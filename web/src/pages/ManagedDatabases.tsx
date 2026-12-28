@@ -1264,7 +1264,7 @@ function ReplicaRow({
           <ReplicaStatusBadge status={replica.status} />
           <ReplicaRoleBadge role={replica.role} />
           {replica.is_remote && (
-            <span className="text-xs px-1.5 py-0.5 rounded bg-blue-100 text-blue-500 dark:text-blue-400 font-medium">
+            <span className="text-xs px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-500 dark:text-blue-400 font-medium">
               Tailscale {replica.node_tailscale_ip}
             </span>
           )}
@@ -1277,7 +1277,7 @@ function ReplicaRow({
             <a
               href={`/api/managed-databases/${primaryDb.id}/replicas/${replica.id}/compose`}
               download
-              className="px-2 py-1 rounded-md border border-blue-300 bg-blue-500/15 text-xs text-blue-800 hover:bg-blue-100 transition-colors"
+              className="px-2 py-1 rounded-md border border-blue-300 bg-blue-500/15 text-xs text-blue-600 dark:text-blue-300 hover:bg-blue-500/15 transition-colors"
               title="Download compose file and run on the remote machine"
             >
               Download compose
@@ -1287,7 +1287,7 @@ function ReplicaRow({
             <button
               onClick={() => setConfirm('promote')}
               disabled={busy}
-              className="px-2 py-1 rounded-md border border-amber-300 bg-accent/10 text-xs text-accent hover:bg-amber-100 transition-colors disabled:opacity-50"
+              className="px-2 py-1 rounded-md border border-amber-300 bg-accent/10 text-xs text-accent hover:bg-amber-500/15 transition-colors disabled:opacity-50"
               title="Promote this standby to primary (manual failover)"
             >
               Promote
@@ -1543,7 +1543,7 @@ function BackupRow({
                 setConfirm('restore');
               }}
               disabled={busy || primaryDb.status !== 'running'}
-              className="px-2 py-1 rounded-md border border-amber-300 bg-accent/10 text-xs text-accent hover:bg-amber-100 transition-colors disabled:opacity-50"
+              className="px-2 py-1 rounded-md border border-amber-300 bg-accent/10 text-xs text-accent hover:bg-amber-500/15 transition-colors disabled:opacity-50"
               title={primaryDb.status !== 'running' ? 'Target DB must be running' : 'Restore this backup, replacing live data'}
             >
               Restore
@@ -1956,7 +1956,7 @@ function BackupStatusBadge({ status }: { status: ManagedDbBackup['status'] }) {
 function ReplicaRoleBadge({ role }: { role: ManagedDbReplica['role'] }) {
   if (role === 'promoted') {
     return (
-      <span className="text-xs px-1.5 py-0.5 rounded-full border font-medium bg-amber-100 text-accent border-amber-300">
+      <span className="text-xs px-1.5 py-0.5 rounded-full border font-medium bg-amber-500/15 text-accent border-amber-300">
         new primary
       </span>
     );

@@ -23,7 +23,7 @@ function CardBoundary({ name, children }: { name: string; children: React.ReactN
           <p className="text-destructive mt-1 text-xs">The rest of Settings is fine.</p>
           <button
             onClick={reset}
-            className="mt-3 px-3 py-1.5 rounded-md border border-destructive/40 bg-card text-destructive text-xs font-medium hover:bg-red-100"
+            className="mt-3 px-3 py-1.5 rounded-md border border-destructive/40 bg-card text-destructive text-xs font-medium hover:bg-red-500/15"
           >
             Retry
           </button>
@@ -310,7 +310,7 @@ function UpdateCheckCard() {
               href={data.release_url}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-xs px-3 py-1.5 rounded-lg border border-amber-700 bg-card text-accent hover:bg-amber-100 font-medium shrink-0"
+              className="text-xs px-3 py-1.5 rounded-lg border border-amber-700 bg-card text-accent hover:bg-amber-500/15 font-medium shrink-0"
             >
               Release notes →
             </a>

@@ -52,7 +52,7 @@ const SERVICES: ServiceDef[] = [
     ports: [{ host: 3300, container: 3000 }], openPort: 3300,
   },
   {
-    slug: 'prometheus', name: 'Prometheus', category: 'Monitoring', tone: 'bg-red-100 text-destructive',
+    slug: 'prometheus', name: 'Prometheus', category: 'Monitoring', tone: 'bg-red-500/15 text-destructive',
     desc: 'Metrics collection, alerting, and time-series data.',
     image: 'docker.io/prom/prometheus:latest',
     ports: [{ host: 9090, container: 9090 }], openPort: 9090,
@@ -71,7 +71,7 @@ const SERVICES: ServiceDef[] = [
     ports: [{ host: 8222, container: 80 }], openPort: 8222,
   },
   {
-    slug: 'gitea', name: 'Gitea', category: 'Dev Tools', tone: 'bg-emerald-100 text-emerald-500 dark:text-emerald-400',
+    slug: 'gitea', name: 'Gitea', category: 'Dev Tools', tone: 'bg-emerald-500/15 text-emerald-500 dark:text-emerald-400',
     desc: 'Lightweight self-hosted Git service and CI.',
     image: 'docker.io/gitea/gitea:latest',
     ports: [{ host: 3030, container: 3000 }], openPort: 3030,

@@ -1185,7 +1185,7 @@ function RunAsContainerCard({ project }: { project: Project }) {
     <div className="rounded-xl border border-border bg-card overflow-hidden">
       <div className="px-5 py-4 border-b border-border bg-muted/30 flex items-center justify-between">
         <h2 className="text-sm font-semibold">Run as Container</h2>
-        <span className="text-xs uppercase tracking-wide font-semibold text-accent bg-amber-100 rounded px-2 py-0.5">
+        <span className="text-xs uppercase tracking-wide font-semibold text-accent bg-amber-500/15 rounded px-2 py-0.5">
           Phase 1
         </span>
       </div>
@@ -1577,7 +1577,7 @@ function DeploymentsTab({ projectId }: { projectId: string }) {
                           onClick={() => void runRollback(d.id)}
                           disabled={isRollingBack}
                           title="Roll back to the previous successful deployment"
-                          className="text-xs px-2 py-1 rounded border border-amber-300 bg-accent/10 hover:bg-amber-100 text-accent transition-colors disabled:opacity-50"
+                          className="text-xs px-2 py-1 rounded border border-amber-300 bg-accent/10 hover:bg-amber-500/15 text-accent transition-colors disabled:opacity-50"
                         >
                           {isRollingBack ? 'Rolling back…' : '↶ Rollback'}
                         </button>
@@ -2188,7 +2188,7 @@ function WebhooksTab({ projectId }: { projectId: string }) {
           <div
             className={`rounded-md border p-2.5 mb-3 text-xs ${
               testResult.ok
-                ? 'border-emerald-300 bg-emerald-500/15 text-emerald-800'
+                ? 'border-emerald-300 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
                 : 'border-destructive/40 bg-destructive/10 text-destructive'
             }`}
           >
@@ -3072,7 +3072,7 @@ function RunLocallyCard({ projectId }: { projectId: string }) {
         {run ? (
           <div className="space-y-3">
             <div className="flex items-center gap-3 flex-wrap">
-              <span className="inline-flex items-center gap-1.5 text-xs px-2 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
+              <span className="inline-flex items-center gap-1.5 text-xs px-2 py-1 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-300">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse" />
                 Running
               </span>
