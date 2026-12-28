@@ -477,8 +477,8 @@ const Login = () => {
         {loggedInUser ? (
           <div className="space-y-6 py-8">
             <div className="flex justify-center">
-              <div className="w-16 h-16 rounded-full bg-emerald-100 flex items-center justify-center animate-pulse">
-                <svg viewBox="0 0 16 16" width="32" height="32" fill="#047857" aria-hidden="true">
+              <div className="w-16 h-16 rounded-full bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center animate-pulse">
+                <svg viewBox="0 0 16 16" width="32" height="32" className="fill-emerald-600 dark:fill-emerald-400" aria-hidden="true">
                   <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/>
                 </svg>
               </div>
@@ -578,7 +578,7 @@ const Login = () => {
             <div className="text-left text-sm mb-5 rounded-lg border border-accent/25 bg-accent/10 px-4 py-3 space-y-1">
             <p className="font-medium text-accent">⚠ Server setup required</p>
             <p className="text-accent text-xs">
-              Set <code className="font-mono bg-amber-100 px-1 rounded">WATCHTOWER_API_TOKEN</code> on the server, or configure GitHub OAuth to enable secure team sign-in.
+              Set <code className="font-mono bg-accent/15 px-1 rounded">WATCHTOWER_API_TOKEN</code> on the server, or configure GitHub OAuth to enable secure team sign-in.
             </p>
             </div>
         )}
@@ -592,7 +592,7 @@ const Login = () => {
         {/* Auth methods */}
         {statusLoading ? (
             <div className="py-6 flex items-center justify-center gap-2 text-muted-foreground text-sm">
-            <span className="inline-block w-4 h-4 border-2 border-border border-t-slate-600 rounded-full animate-spin" />
+            <span className="inline-block w-4 h-4 border-2 border-border border-t-primary rounded-full animate-spin" />
             Checking server…
             </div>
           ) : (
@@ -600,8 +600,8 @@ const Login = () => {
             {/* GitHub OAuth — PRIMARY auth method */}
             <div className="space-y-3 mb-4">
               {!oauthReady && !deviceFlowReady && (
-                  <div className="text-left text-xs rounded-lg border border-blue-200 bg-blue-500/15 px-3 py-2 text-blue-500 dark:text-blue-400 mb-3">
-                  <p className="font-medium text-blue-800 mb-1">GitHub sign-in not set up yet</p>
+                  <div className="text-left text-xs rounded-lg border border-blue-500/30 bg-blue-500/10 px-3 py-2 text-blue-600 dark:text-blue-300 mb-3">
+                  <p className="font-medium text-blue-700 dark:text-blue-200 mb-1">GitHub sign-in not set up yet</p>
                   <p>
                     Ask your administrator to configure GitHub login on the server.
                     {' '}You can still sign in with the server's API token below in the meantime.
@@ -621,7 +621,7 @@ const Login = () => {
 
               {/* Device Flow active panel */}
               {deviceFlow ? (
-                <div className="text-left rounded-xl border-2 border-slate-900 bg-muted px-4 py-4 space-y-3">
+                <div className="text-left rounded-xl border border-border bg-muted px-4 py-4 space-y-3">
                   <p className="text-sm font-semibold text-foreground">Authorize WatchTower on GitHub</p>
                   <ol className="list-decimal list-inside text-xs text-foreground/90 space-y-1">
                     <li>
@@ -656,7 +656,7 @@ const Login = () => {
                     </button>
                   </div>
                   <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                    <span className="inline-block w-3 h-3 border-2 border-border border-t-slate-700 rounded-full animate-spin" />
+                    <span className="inline-block w-3 h-3 border-2 border-border border-t-primary rounded-full animate-spin" />
                     <span className="flex-1">{devicePolling ? 'Waiting for GitHub authorization…' : 'Starting…'}</span>
                     <DeviceFlowCountdown started={deviceFlow.started} expiresIn={deviceFlow.expires_in} />
                   </div>
