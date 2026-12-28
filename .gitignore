@@ -177,3 +177,6 @@ watchtower/_web_dist/
 
 # Two-stage updater payload artifacts (scripts/build-payload.sh)
 payload-dist/
+
+# Local build/verification scratch (headless screenshots, render diffs) — never shipped
+.build-artifacts/

@@ -8,10 +8,10 @@
    leading-slash href resolves to sinhaankur.github.io/_assets/… and 404s on the
    /WatchTower/ project path (that bug shipped once).
 
-   The --wt-* token block + the legacy nav/panel/cta rules below are KEPT so the
-   sub-pages that still use them (compare/features/blog) don't break before they
-   are ported to the new system in milestone 2. New pages use the classes under
-   "design system" and ignore the legacy block.
+   Milestone 2 (done): every marketing page — home, features, how-it-works,
+   compare, pricing, blog — now uses the design-system classes below. The old
+   --wt-* token block and the legacy nav/panel/cta rules were removed once no
+   page referenced them.
    ========================================================================== */
 
 :root {
@@ -44,20 +44,6 @@
   --ease-pop: cubic-bezier(0.34, 1.3, 0.64, 1);
   --font-sans: 'DM Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-mono: 'Space Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
-
-  /* ---- legacy --wt-* tokens (kept for un-ported sub-pages) ---- */
-  --wt-bg: #0b1120;
-  --wt-panel: #111a2e;
-  --wt-panel-soft: #0f1728;
-  --wt-border: #22304d;
-  --wt-border-soft: #1a2639;
-  --wt-text: #f1f5f9;
-  --wt-text-dim: #9fb0cc;
-  --wt-accent: #ef4444;
-  --wt-accent-strong: #dc2626;
-  --wt-accent-soft: #fcd34d;
-  --wt-radius: 16px;
-  --wt-ease: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 * { box-sizing: border-box; }
@@ -356,63 +342,6 @@ img, svg { display: block; max-width: 100%; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .spin { animation: spin 0.9s linear infinite; }
 
-/* ==========================================================================
-   LEGACY (kept for un-ported sub-pages: compare/features/blog)
-   ========================================================================== */
-.page-shell { min-height: 100vh; display: flex; flex-direction: column; }
-.site-nav {
-  position: sticky; top: 0; z-index: 50; display: flex; align-items: center; gap: 18px;
-  padding: 14px 24px; background: rgba(11, 17, 32, 0.82); backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--wt-border);
-}
-.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 800; letter-spacing: -0.01em; margin-right: auto; }
-.brand-mark, .brand-mark svg, .brand-mark img { width: 30px; height: 30px; display: block; }
-.site-nav .nav-links { display: flex; align-items: center; gap: 4px; }
-.site-nav .nav-link {
-  text-decoration: none; font-size: 0.92rem; font-weight: 500; color: var(--wt-text-dim);
-  padding: 7px 12px; border-radius: 8px; transition: color 150ms, background 150ms;
-}
-.site-nav .nav-link:hover { color: var(--wt-text); background: var(--wt-panel-soft); }
-.site-nav .nav-link.active { color: var(--wt-accent); font-weight: 700; }
-.nav-cta {
-  text-decoration: none; font-size: 0.88rem; font-weight: 700; color: #fff;
-  background: var(--wt-accent); padding: 8px 16px; border-radius: 999px;
-  transition: transform 150ms var(--wt-ease), background 150ms; white-space: nowrap;
-}
-.nav-cta:hover { background: var(--wt-accent-strong); transform: translateY(-1px); }
-.site-main { width: 100%; max-width: 980px; margin: 0 auto; padding: 0 24px 80px; flex: 1; }
-.site-hero { padding: 72px 0 44px; }
-.site-hero h1 { font-size: clamp(2rem, 5vw, 3.2rem); font-weight: 900; letter-spacing: -0.03em; line-height: 1.06; margin: 0 0 12px; max-width: 24ch; }
-.site-hero .lead { color: var(--wt-text-dim); font-size: 1.08rem; max-width: 58ch; margin: 0; }
-.site-hero .lead a { color: var(--wt-accent); font-weight: 600; }
-.panel { background: var(--wt-panel); border: 1px solid var(--wt-border); border-radius: var(--wt-radius); padding: 30px 32px; margin-bottom: 22px; }
-.panel h2 { margin: 0 0 14px; font-size: 1.45rem; font-weight: 800; letter-spacing: -0.02em; }
-.panel > p { color: var(--wt-text-dim); }
-.callout { margin-top: 20px; padding: 14px 18px; border-radius: 10px; background: rgba(253, 230, 138, 0.14); border: 1px solid rgba(217, 178, 41, 0.35); font-size: 0.95rem; color: var(--wt-text); }
-.cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
-.cta-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; font-weight: 700; font-size: 0.95rem; padding: 10px 20px; border-radius: 999px; background: var(--wt-accent); color: #fff; transition: transform 150ms var(--wt-ease), box-shadow 150ms, background 150ms; }
-.cta-btn:hover { background: var(--wt-accent-strong); transform: translateY(-1px); box-shadow: 0 8px 24px rgba(185, 28, 28, 0.28); }
-.cta-btn.ghost { background: transparent; color: var(--wt-text); border: 1.5px solid var(--wt-border); }
-.cta-btn.ghost:hover { border-color: var(--wt-text); box-shadow: none; }
-
-/* Download button — icon + two-line label (download.js injects this markup) */
-.cta-btn.btn-download { padding: 12px 26px; gap: 12px; box-shadow: 0 6px 20px rgba(185, 28, 28, 0.22); }
-.cta-btn.btn-download:hover { box-shadow: 0 10px 30px rgba(185, 28, 28, 0.34); }
-.btn-download .dl-icon { flex: none; }
-.btn-download .dl-text { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.15; }
-.btn-download .dl-label { font-weight: 800; font-size: 1rem; }
-.btn-download .dl-sub { font-weight: 600; font-size: 0.72rem; opacity: 0.82; letter-spacing: 0.01em; }
-.btn-download:hover .dl-icon { animation: dl-bob 0.9s var(--wt-ease, ease) infinite; }
-@keyframes dl-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(2px); } }
-.site-footer { border-top: 1px solid var(--wt-border); padding: 28px 24px 40px; text-align: center; font-size: 0.88rem; color: var(--wt-text-dim); }
-.site-footer a { color: var(--wt-accent); font-weight: 600; }
-@media (max-width: 640px) {
-  .site-nav .nav-links .nav-link { display: none; }
-  .site-nav .nav-links .nav-link.active { display: inline-block; }
-  .site-hero { padding: 48px 0 32px; }
-  .panel { padding: 22px; }
-}
-
 /* ---- reduced motion (applies to everything) ----------------------------- */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -422,5 +351,4 @@ img, svg { display: block; max-width: 100%; }
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-  .btn-download:hover .dl-icon { animation: none; }
 }
