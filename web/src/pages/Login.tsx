@@ -360,11 +360,16 @@ const Login = () => {
       };
       setDeviceFlow({ ...data, started: Date.now() });
       trackEvent('login', { method: 'github_device_flow_start' });
-      // Open the GitHub verification page automatically
+      // Open the GitHub verification page in the user's REAL browser.
+      // Device flow (github.com/login/device) is designed around the browser
+      // where you're already signed into GitHub — NOT a fresh in-app popup.
+      // (openOAuth opens an Electron popup gated by an origin allowlist, which
+      // silently blocked github.com/login/device → "sign-in didn't open the
+      // browser". openExternal uses shell.openExternal = the system browser.)
       const url = data.verification_uri_complete || data.verification_uri;
       const electron = (window as any).electronAPI;
-      if (electron?.openOAuth) {
-        electron.openOAuth(url);
+      if (electron?.openExternal) {
+        void electron.openExternal(url);
       } else {
         window.open(url, '_blank', 'noopener,noreferrer');
       }
@@ -619,9 +624,24 @@ const Login = () => {
                 <div className="text-left rounded-xl border-2 border-slate-900 bg-muted px-4 py-4 space-y-3">
                   <p className="text-sm font-semibold text-foreground">Authorize WatchTower on GitHub</p>
                   <ol className="list-decimal list-inside text-xs text-foreground/90 space-y-1">
-                    <li>A browser opened at <span className="font-mono">{deviceFlow.verification_uri}</span></li>
-                    <li>Enter the code below if not pre-filled</li>
-                    <li>Approve access — this page will sign you in automatically</li>
+                    <li>
+                      Your browser should open{' '}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const url = deviceFlow.verification_uri_complete || deviceFlow.verification_uri;
+                          const el = (window as any).electronAPI;
+                          if (el?.openExternal) void el.openExternal(url);
+                          else window.open(url, '_blank', 'noopener,noreferrer');
+                        }}
+                        className="font-mono text-primary underline underline-offset-2 hover:text-primary/80"
+                      >
+                        {deviceFlow.verification_uri}
+                      </button>
+                      {' '}— if not, click it.
+                    </li>
+                    <li>Enter the code below if it isn’t pre-filled</li>
+                    <li>Approve access — this page signs you in automatically</li>
                   </ol>
                   <div className="flex items-center justify-between bg-card border border-border rounded-lg px-4 py-3">
                     <code className="text-2xl font-mono tracking-widest font-bold text-foreground">
