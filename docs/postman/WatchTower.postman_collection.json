@@ -1,0 +1,727 @@
+{
+  "info": {
+    "_postman_id": "9f1c6a2e-7b4d-4f3a-9c2e-watchtower01",
+    "name": "WatchTower Local API",
+    "description": "Requests for the WatchTower control-plane REST API (FastAPI).\n\nAuth: every request sends `Authorization: Bearer {{watchtower_token}}`, using the value you set for WATCHTOWER_API_TOKEN in your WatchTower environment (.env / .env.ha).\n\nSetup:\n1. Import this collection and WatchTower.local.postman_environment.json.\n2. Select the \"WatchTower Local\" environment.\n3. Set `watchtower_token` to your WATCHTOWER_API_TOKEN, and `org_id` to your organization id.\n4. Run \"Create\" requests first: their test scripts save the returned ids into collection variables for the follow-up requests.\n\nBase URL defaults to http://127.0.0.1:8000. For another machine, reach it over your tailnet or an SSH tunnel rather than exposing it publicly.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{watchtower_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000"
+    },
+    {
+      "key": "watchtower_token",
+      "value": ""
+    },
+    {
+      "key": "org_id",
+      "value": "org_456"
+    },
+    {
+      "key": "member_id",
+      "value": "tm_abc123"
+    },
+    {
+      "key": "connection_id",
+      "value": "ghconn_abc123"
+    },
+    {
+      "key": "node_id",
+      "value": "node_xyz789"
+    },
+    {
+      "key": "network_id",
+      "value": "net_prod123"
+    },
+    {
+      "key": "project_id",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "description": "Liveness probe for the WatchTower control plane.",
+      "item": [
+        {
+          "name": "Control plane health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/health",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "health"
+              ]
+            },
+            "description": "Returns 200 when the control plane is up. Leave the collection bearer token on if your deployment protects this route."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Team members",
+      "description": "Organization-scoped team management (owner / admin / developer / viewer).",
+      "item": [
+        {
+          "name": "Invite team member",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('member_id', pm.response.json().id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"user@example.com\",\n  \"role\": \"developer\",\n  \"permissions\": {\n    \"can_manage_nodes\": false,\n    \"can_trigger_deployments\": true,\n    \"can_view_logs\": true\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/orgs/{{org_id}}/team-members",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "orgs",
+                "{{org_id}}",
+                "team-members"
+              ]
+            },
+            "description": "Invites a user to the organization. Roles: owner | admin | developer | viewer. Returns 201 with the new TeamMember; the test script saves its id to {{member_id}}."
+          },
+          "response": []
+        },
+        {
+          "name": "List team members",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/orgs/{{org_id}}/team-members",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "orgs",
+                "{{org_id}}",
+                "team-members"
+              ]
+            },
+            "description": "Lists members of the organization with their roles and granular flags."
+          },
+          "response": []
+        },
+        {
+          "name": "Update member permissions",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  pm.collectionVariables.set('member_id', pm.response.json().id || pm.collectionVariables.get('member_id'));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"admin\",\n  \"can_manage_nodes\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/team-members/{{member_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "team-members",
+                "{{member_id}}"
+              ]
+            },
+            "description": "Changes a member's role and/or granular permissions. Returns 200."
+          },
+          "response": []
+        },
+        {
+          "name": "Remove team member",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/team-members/{{member_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "team-members",
+                "{{member_id}}"
+              ]
+            },
+            "description": "Removes a member from the organization. Returns 204."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "GitHub connections",
+      "description": "Per-organization GitHub.com or GitHub Enterprise connections. Access tokens are encrypted at rest and never returned by the API.",
+      "item": [
+        {
+          "name": "Add GitHub connection",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('connection_id', pm.response.json().id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"provider\": \"github_enterprise\",\n  \"enterprise_url\": \"https://github.enterprise.com\",\n  \"github_access_token\": \"ghp_REPLACE_ME\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/orgs/{{org_id}}/github-connections",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "orgs",
+                "{{org_id}}",
+                "github-connections"
+              ]
+            },
+            "description": "provider is \"github_com\" (omit enterprise_url) or \"github_enterprise\" (requires enterprise_url). Use a scoped token with repo access. Returns 201; the test script saves its id to {{connection_id}}."
+          },
+          "response": []
+        },
+        {
+          "name": "List GitHub connections",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/orgs/{{org_id}}/github-connections",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "orgs",
+                "{{org_id}}",
+                "github-connections"
+              ]
+            },
+            "description": "Lists the organization's GitHub connections with synced repo counts."
+          },
+          "response": []
+        },
+        {
+          "name": "Update GitHub connection",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"github_access_token\": \"ghp_REPLACE_ME\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/github-connections/{{connection_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "github-connections",
+                "{{connection_id}}"
+              ]
+            },
+            "description": "Rotates the stored GitHub token. Returns 200."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete GitHub connection",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/github-connections/{{connection_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "github-connections",
+                "{{connection_id}}"
+              ]
+            },
+            "description": "Removes the connection. Returns 204."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Deployment nodes",
+      "description": "Machines WatchTower can build and deploy to over SSH.",
+      "item": [
+        {
+          "name": "Register deployment node",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('node_id', pm.response.json().id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"production-server-1\",\n  \"hostname\": \"prod1.infra.local\",\n  \"port\": 22,\n  \"max_concurrent_builds\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/orgs/{{org_id}}/nodes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "orgs",
+                "{{org_id}}",
+                "nodes"
+              ]
+            },
+            "description": "Registers a node (SSH, key auth only). New nodes start as \"offline\" until the first health check passes. Returns 201; the test script saves its id to {{node_id}}."
+          },
+          "response": []
+        },
+        {
+          "name": "List organization nodes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/orgs/{{org_id}}/nodes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "orgs",
+                "{{org_id}}",
+                "nodes"
+              ]
+            },
+            "description": "Lists nodes with status, CPU / memory / disk usage and health-check timestamps."
+          },
+          "response": []
+        },
+        {
+          "name": "Check node health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/org-nodes/{{node_id}}/health",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "org-nodes",
+                "{{node_id}}",
+                "health"
+              ]
+            },
+            "description": "Runs a health check against the node and returns current status and resource usage."
+          },
+          "response": []
+        },
+        {
+          "name": "Update node",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"max_concurrent_builds\": 4\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/org-nodes/{{node_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "org-nodes",
+                "{{node_id}}"
+              ]
+            },
+            "description": "Updates node settings such as max_concurrent_builds. Returns 200."
+          },
+          "response": []
+        },
+        {
+          "name": "Remove node",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/org-nodes/{{node_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "org-nodes",
+                "{{node_id}}"
+              ]
+            },
+            "description": "Removes the node from the organization. Returns 204."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Node networks",
+      "description": "Logical groups of nodes for environment segmentation, priority routing or weighted load balancing.",
+      "item": [
+        {
+          "name": "Create node network",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('network_id', pm.response.json().id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"production\",\n  \"description\": \"Production deployment infrastructure\",\n  \"environment\": \"production\",\n  \"load_balance\": true,\n  \"health_check_interval\": 60\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/orgs/{{org_id}}/node-networks",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "orgs",
+                "{{org_id}}",
+                "node-networks"
+              ]
+            },
+            "description": "environment: production | staging | development. With load_balance true, deployments pick nodes by weight; otherwise by highest priority. Returns 201; the test script saves its id to {{network_id}}."
+          },
+          "response": []
+        },
+        {
+          "name": "Add node to network",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"node_id\": \"{{node_id}}\",\n  \"priority\": 10,\n  \"weight\": 30\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/node-networks/{{network_id}}/nodes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "node-networks",
+                "{{network_id}}",
+                "nodes"
+              ]
+            },
+            "description": "Adds a node to the network. priority 1-10 (higher is preferred); weight is the share used when load_balance is enabled. Returns 201."
+          },
+          "response": []
+        },
+        {
+          "name": "List node networks",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/orgs/{{org_id}}/node-networks",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "orgs",
+                "{{org_id}}",
+                "node-networks"
+              ]
+            },
+            "description": "Lists the nodes in a network with priority, weight and live status."
+          },
+          "response": []
+        },
+        {
+          "name": "Update node network",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"load_balance\": false,\n  \"health_check_interval\": 120\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/node-networks/{{network_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "node-networks",
+                "{{network_id}}"
+              ]
+            },
+            "description": "Updates routing and health-check settings. Returns 200."
+          },
+          "response": []
+        },
+        {
+          "name": "Remove node from network",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/node-networks/{{network_id}}/nodes/{{node_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "node-networks",
+                "{{network_id}}",
+                "nodes",
+                "{{node_id}}"
+              ]
+            },
+            "description": "Removes a node from the network (does not delete the node). Returns 204."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete node network",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/node-networks/{{network_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "node-networks",
+                "{{network_id}}"
+              ]
+            },
+            "description": "Deletes the network. Returns 204."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Deployments",
+      "description": "Trigger a deployment for a project. WatchTower picks a node from the chosen network (weighted if load_balance, otherwise highest priority healthy node).",
+      "item": [
+        {
+          "name": "Trigger deployment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"network_id\": \"{{network_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/projects/{{project_id}}/deployments",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "projects",
+                "{{project_id}}",
+                "deployments"
+              ]
+            },
+            "description": "Queues a deployment for the project. Set project_id to the project you want to deploy. Sending a network_id routes the build to a node in that network; leave it out to pick the healthy org node with the lowest CPU load. Requires can_trigger_deployments."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
