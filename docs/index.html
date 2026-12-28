@@ -64,1407 +64,853 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800;9..40,900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 
+  <!-- Shared design system (ported from the v0 redesign) -->
+  <link rel="stylesheet" href="./_assets/site.css">
+
   <style>
-    /* ── Design language ──────────────────────────────────────────────
-       One story, told top to bottom. Big confident type, one idea per
-       viewport, quiet chrome. Brand palette: yellow, red, and white —
-       the Wt monogram colors — on a warm-white page. Matches the app's
-       token system (brand red primary, brand yellow secondary). */
-    :root {
-      /* Dark, premium, technical. The whole page now lives on the deep slate
-         canvas the self-healing section proved out — developer-tool gravitas,
-         brand yellow/red as sharp accents against it. */
-      --bg: #0b1120;            /* deep slate base */
-      --bg-soft: #111a2e;       /* raised surface (cards, code, nav) */
-      --bg-raised: #16213a;     /* a second lift for emphasis blocks */
-      --ink: #f1f5f9;           /* primary text on dark */
-      --ink-dim: #9fb0cc;       /* secondary text */
-      --muted: #7183a3;         /* tertiary / captions */
-      --line: #22304d;          /* hairline borders on dark */
-      --line-soft: #1a2639;
-      --accent: #ef4444;        /* brand red, brighter for dark */
-      --accent-ink: #dc2626;
-      --brand-yellow: #fcd34d;  /* brand yellow, brighter for dark */
-      --brand-red: #ef4444;
-      --dark: #0b1120;
-      --dark-ink: #e2e8f0;
-      --dark-dim: #8fa0bf;
-      --ok: #34d399;
-      --radius: 16px;
-      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-    }
-
-    * { box-sizing: border-box; }
-    /* scroll-padding-top keeps anchor jumps (#how, #self-healing, …) from
-       landing UNDER the sticky nav — without it the target heading scrolls to
-       y=0 and hides behind the header bar. Sized to nav height + breathing room. */
-    html { scroll-behavior: smooth; scroll-padding-top: 84px; }
-
-    body {
-      margin: 0;
-      background:
-        radial-gradient(1100px 560px at 86% -8%, rgba(252, 211, 77, 0.10), transparent 60%),
-        radial-gradient(820px 480px at -8% 10%, rgba(239, 68, 68, 0.10), transparent 58%),
-        var(--bg);
-      color: var(--ink);
-      font-family: "DM Sans", system-ui, -apple-system, sans-serif;
-      font-size: 17px;
-      line-height: 1.6;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    a { color: inherit; }
-    code, pre, .mono { font-family: "Space Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
-
-    .wrap {
-      max-width: 1080px;
-      margin: 0 auto;
-      padding: 0 24px;
-      position: relative; /* sit above the fixed parallax glows (z-index:0) */
-      z-index: 1;
-    }
-
-    /* ── Scroll reveal ────────────────────────────────────────────── */
-    .reveal {
-      opacity: 0;
-      transform: translateY(26px);
-      transition: opacity 700ms var(--ease-out), transform 700ms var(--ease-out);
-      transition-delay: var(--d, 0ms);
-    }
-    .reveal.in { opacity: 1; transform: none; }
-
-    /* Decorative parallax glows: soft brand-tinted radial blobs behind the hero.
-       position:fixed keeps them out of layout; pointer-events:none so they
-       never intercept clicks. JS translates them on scroll for depth. */
-    .para-glow {
-      position: fixed;
-      z-index: 0;
-      pointer-events: none;
-      border-radius: 50%;
-      filter: blur(60px);
-      opacity: 0.5;
-      will-change: transform;
-    }
-    .para-glow--a {
-      top: -80px; right: -40px;
-      width: 380px; height: 380px;
-      background: radial-gradient(circle, var(--brand-yellow), transparent 70%);
-    }
-    .para-glow--b {
-      top: 220px; left: -120px;
-      width: 320px; height: 320px;
-      background: radial-gradient(circle, rgba(185, 28, 28, 0.18), transparent 70%);
-    }
-    @media (prefers-reduced-motion: reduce) {
-      html { scroll-behavior: auto; }
-      .reveal { opacity: 1; transform: none; transition: none; }
-      .pulse-dot { animation: none !important; }
-      .para-glow { display: none; }
-    }
-
-    /* ── Nav ──────────────────────────────────────────────────────── */
-    .nav {
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      background: rgba(11, 17, 32, 0.82);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--line);
-    }
-
-    /* Brand mark — the Wt monogram (yellow square, dark border, red Wt),
-       inlined so it always renders and matches the app's BrandLogo. */
-    .wt-mark { display: block; }
-    .wt-mark-sm { width: 30px; height: 30px; }
-    .wt-mark-lg { width: 64px; height: 64px; filter: drop-shadow(3px 3px 0 rgba(15, 23, 42, 0.9)); }
-    .nav-inner {
-      display: flex;
-      align-items: center;
-      gap: 20px;
-      padding: 14px 24px;
-      max-width: 1080px;
-      margin: 0 auto;
-    }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      text-decoration: none;
-      font-weight: 800;
-      letter-spacing: -0.01em;
-      margin-right: auto;
-    }
-    .brand img { width: 30px; height: 30px; display: block; }
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
-    .nav-links a {
-      text-decoration: none;
-      font-size: 0.92rem;
-      font-weight: 500;
-      color: var(--ink-dim);
-      padding: 7px 12px;
-      border-radius: 8px;
-      transition: color 150ms, background 150ms;
-    }
-    .nav-links a:hover { color: var(--ink); background: var(--bg-soft); }
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      text-decoration: none;
-      font-weight: 700;
-      font-size: 0.95rem;
-      padding: 10px 20px;
-      border-radius: 999px;
-      transition: transform 150ms var(--ease-out), box-shadow 150ms, background 150ms;
-    }
-    .btn-primary {
-      background: var(--accent);
-      color: #fff;
-    }
-    .btn-primary:hover {
-      background: var(--accent-ink);
-      transform: translateY(-1px);
-      box-shadow: 0 8px 24px rgba(185, 28, 28, 0.28);
-    }
-    .btn-ghost {
-      border: 1.5px solid var(--line);
-      color: var(--ink);
-      background: transparent;
-    }
-    .btn-ghost:hover { border-color: var(--ink); transform: translateY(-1px); }
-    .btn-small { padding: 8px 16px; font-size: 0.88rem; }
-
-    /* Scroll cue — a clear "there's more, keep going" affordance under the hero.
-       Gentle bob draws the eye without nagging. */
-    .scroll-cue {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      margin: 22px auto 0;
-      padding: 8px 18px 8px 20px;
-      border-radius: 999px;
-      border: 1px solid var(--line);
-      background: var(--bg-soft);
-      color: var(--muted);
-      font-size: 0.86rem;
-      font-weight: 600;
-      text-decoration: none;
-      width: max-content;
-      transition: color 200ms, border-color 200ms, transform 200ms var(--ease-out);
-    }
-    .scroll-cue:hover { color: var(--ink); border-color: rgba(185, 28, 28, 0.35); transform: translateY(-1px); }
-    .scroll-cue svg { animation: cue-bob 1.6s ease-in-out infinite; }
-    @keyframes cue-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(3px); } }
-    @media (prefers-reduced-motion: reduce) { .scroll-cue svg { animation: none; } }
-
-    /* Download button: icon + two-line label. Bigger tap target + clear
-       "this is the thing to click" affordance. */
-    .btn-download {
-      padding: 12px 26px;
-      gap: 12px;
-      box-shadow: 0 6px 20px rgba(185, 28, 28, 0.22);
-    }
-    .btn-download:hover { box-shadow: 0 10px 30px rgba(185, 28, 28, 0.34); }
-    .btn-download .dl-icon { flex: none; }
-    .btn-download .dl-text {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      line-height: 1.15;
-    }
-    .btn-download .dl-label { font-weight: 800; font-size: 1rem; }
-    .btn-download .dl-sub {
-      font-weight: 600;
-      font-size: 0.72rem;
-      opacity: 0.82;
-      letter-spacing: 0.01em;
-    }
-    /* Subtle downward nudge on the arrow to reinforce "download". */
-    .btn-download:hover .dl-icon { animation: dl-bob 0.9s var(--ease-out) infinite; }
-    @keyframes dl-bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(2px); } }
-    @media (prefers-reduced-motion: reduce) {
-      .btn-download:hover .dl-icon { animation: none; }
-    }
+    /* Page-specific layout the shared system doesn't cover: the hero,
+       the device mocks, the bento grid, the OS install tabs and the globe.
+       Everything else comes from _assets/site.css. */
+    html { scroll-padding-top: 84px; }
 
     /* ── Hero ─────────────────────────────────────────────────────── */
-    .hero {
-      padding: 110px 0 90px;
-      text-align: left;
-    }
-    .eyebrow {
-      font-family: "Space Mono", monospace;
-      font-size: 0.8rem;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--accent);
-      margin: 0 0 22px;
-    }
-    .hero h1 {
-      font-size: clamp(2.6rem, 6.4vw, 4.6rem);
-      font-weight: 900;
-      letter-spacing: -0.035em;
-      line-height: 1.02;
-      margin: 0 0 14px;
-      max-width: 15ch;
-    }
-    .hero h1 .flip { color: var(--accent); }
-    /* Yellow-marker highlight — the brand yellow doing real work. */
-    .hero h1 .mark {
-      background: linear-gradient(transparent 58%, var(--brand-yellow) 58%, var(--brand-yellow) 94%, transparent 94%);
-    }
-    .hero-brand { margin: 0 0 26px; }
-    .hero .sub {
-      font-size: clamp(1.1rem, 2vw, 1.3rem);
-      color: var(--ink-dim);
-      max-width: 52ch;
-      margin: 0 0 36px;
-    }
-    .hero .sub strong { color: var(--ink); }
-    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
-    .hero-meta {
-      margin-top: 26px;
-      font-family: "Space Mono", monospace;
-      font-size: 0.78rem;
-      color: var(--ink-dim);
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px 18px;
-    }
-    .version-badge { color: var(--ink-dim); }
-
-    /* Copyable install line — the Python path (pip install …). Sits under the
-       hero buttons so the "it's on PyPI" install is one glance away. */
-    .install-line {
-      display: inline-flex;
-      align-items: center;
-      gap: 12px;
-      margin-top: 18px;
-      padding: 10px 12px 10px 16px;
-      background: var(--dark);
-      border-radius: 10px;
-      font-family: "Space Mono", monospace;
-      font-size: 0.86rem;
-      color: var(--dark-ink);
-      max-width: 100%;
-      overflow-x: auto;
-      white-space: nowrap;
-    }
-    .install-line .prompt { color: var(--dark-dim); }
-    .install-line .cmd { color: #fff; }
-    .install-copy {
-      border: 1px solid rgba(148, 163, 184, 0.35);
-      background: transparent;
-      color: var(--dark-dim);
-      border-radius: 7px;
-      padding: 5px 11px;
-      font-family: "Space Mono", monospace;
-      font-size: 0.72rem;
-      cursor: pointer;
-      transition: color 150ms, border-color 150ms, background 150ms;
-    }
-    .install-copy:hover { color: #fff; border-color: rgba(148, 163, 184, 0.7); }
-    .install-copy.copied { color: var(--ok); border-color: rgba(16, 185, 129, 0.6); }
-
-    /* Two-column hero: copy left, real product right. */
+    .hero { position: relative; overflow: hidden; padding: 3.5rem 0 4rem; }
+    @media (min-width: 640px) { .hero { padding-top: 5rem; } }
+    @media (min-width: 768px) { .hero { padding-bottom: 7rem; } }
     .hero-grid {
-      display: grid;
-      grid-template-columns: 1.05fr 1fr;
-      gap: 48px;
-      align-items: center;
+      position: absolute; inset-inline: 0; top: 0; height: 640px;
+      -webkit-mask-image: radial-gradient(ellipse 75% 65% at 50% 0%, #000 25%, transparent 80%);
+      mask-image: radial-gradient(ellipse 75% 65% at 50% 0%, #000 25%, transparent 80%);
     }
-    /* Two-col hero needs a tighter scale than the old full-width one —
-       clamp(…4.6rem) wrapped the headline to six cramped lines. */
-    .hero-grid h1 { font-size: clamp(2.3rem, 3.9vw, 3.4rem); max-width: 16ch; }
-    .hero-grid .sub { font-size: clamp(1.02rem, 1.6vw, 1.14rem); }
-    .hero-visual { position: relative; }
-    .hero-visual::before {
-      content: "";
-      position: absolute;
-      inset: -36px -48px;
-      background:
-        radial-gradient(60% 60% at 30% 20%, rgba(253, 230, 138, 0.55), transparent 70%),
-        radial-gradient(50% 50% at 80% 80%, rgba(185, 28, 28, 0.10), transparent 70%);
-      filter: blur(34px);
-      z-index: -1;
-      animation: glowDrift 14s ease-in-out infinite alternate;
+    .hero-inner { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; max-width: 56rem; margin-inline: auto; }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 0.625rem; border-radius: 9999px;
+      border: 1px solid rgb(34 48 77 / 0.8); background: rgb(17 26 46 / 0.7); backdrop-filter: blur(8px);
+      padding: 0.25rem 1rem 0.25rem 0.375rem; font-family: var(--font-mono); font-size: 0.65625rem;
+      font-weight: 700; text-transform: uppercase; letter-spacing: 0.14em; color: var(--soft);
     }
-    @keyframes glowDrift {
-      0%   { transform: translate3d(0, 0, 0) scale(1); }
-      100% { transform: translate3d(14px, -12px, 0) scale(1.06); }
+    .hero-badge .live { display: inline-flex; align-items: center; gap: 0.375rem; border-radius: 9999px; background: var(--ok-wash); padding: 0.25rem 0.5rem; color: var(--ok); }
+    .hero h1 { margin-top: 1.5rem; }
+    .hero .cursor { margin-left: 0.12em; display: inline-block; width: 0.28em; height: 0.28em; border-radius: 0.06em; border: 0.05em solid var(--canvas); background: var(--amber); }
+    .hero-lead { margin-top: 1.5rem; max-width: 42rem; font-size: 1.03rem; line-height: 1.6; color: var(--soft); text-wrap: pretty; }
+    @media (min-width: 640px) { .hero-lead { font-size: 1.125rem; } }
+    .hero-cta { margin-top: 2rem; display: flex; flex-direction: column; align-items: center; gap: 0.75rem; width: 100%; }
+    @media (min-width: 640px) { .hero-cta { flex-direction: row; justify-content: center; width: auto; } }
+    .install-pill {
+      margin-top: 1.25rem; display: flex; align-items: center; gap: 0.5rem; width: 100%; max-width: 28rem;
+      border-radius: 9999px; border: 1px solid rgb(34 48 77 / 0.8); background: rgb(17 26 46 / 0.7);
+      backdrop-filter: blur(8px); padding: 0.375rem 0.375rem 0.375rem 1rem; text-align: left;
     }
-    .browser-frame {
-      border-radius: 14px;
-      border: 1px solid var(--line);
-      background: #fff;
-      overflow: hidden;
-      /* Layered shadows = real depth: a tight contact shadow + a soft wide
-         ambient one. The subtle float makes the product feel alive. */
-      box-shadow:
-        0 1px 2px rgba(15, 23, 42, 0.06),
-        0 8px 20px -8px rgba(15, 23, 42, 0.14),
-        0 40px 90px -24px rgba(15, 23, 42, 0.30);
-      animation: frameFloat 7s ease-in-out infinite;
-      will-change: transform;
-    }
-    @keyframes frameFloat {
-      0%, 100% { transform: translateY(0); }
-      50%      { transform: translateY(-8px); }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .hero-visual::before,
-      .browser-frame { animation: none; }
-    }
-    .browser-bar {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      padding: 10px 14px;
-      background: var(--bg-soft);
-      border-bottom: 1px solid var(--line);
-    }
-    .browser-bar span { width: 10px; height: 10px; border-radius: 50%; }
-    .browser-bar span:nth-child(1) { background: #fca5a5; }
-    .browser-bar span:nth-child(2) { background: #fde68a; }
-    .browser-bar span:nth-child(3) { background: #a7f3d0; }
-    .browser-bar em {
-      font-style: normal;
-      font-family: "Space Mono", monospace;
-      font-size: 0.66rem;
-      color: var(--ink-dim);
-      margin-left: 10px;
-    }
-    .browser-frame img { display: block; width: 100%; height: auto; }
-    @media (max-width: 980px) {
-      .hero-grid { grid-template-columns: 1fr; gap: 40px; }
-      .hero-visual::before { inset: -20px; }
-    }
+    .install-pill code { flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap; font-family: var(--font-mono); font-size: 0.72rem; color: var(--soft); }
+    .install-pill .copy { flex-shrink: 0; cursor: pointer; border: 0; border-radius: 9999px; background: var(--lift); color: var(--ink); font-family: var(--font-mono); font-size: 0.68rem; font-weight: 700; padding: 0.4rem 0.75rem; transition: background 150ms; }
+    .install-pill .copy:hover { background: var(--line); }
+    .install-pill .copy.copied { color: var(--ok); }
+    .hero-trust { margin-top: 1.5rem; font-family: var(--font-mono); font-size: 0.65625rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.14em; color: var(--faint); }
+    .hero-mock-wrap { position: relative; margin: 3.5rem auto 0; max-width: 1080px; }
 
-    /* ── Live self-heal ticker ────────────────────────────────────────
-       A small looping status pill under the hero browser frame that
-       animates the product's whole promise: a deploy fails, gets
-       diagnosed, fixed, and goes live — then loops. CSS-only; motion is
-       fully suppressed for prefers-reduced-motion (a static "live" state). */
-    .heal-ticker {
-      margin-top: 14px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 12px 16px;
-      background: var(--dark);
-      border-radius: 12px;
-      font-family: "Space Mono", monospace;
-      font-size: 0.82rem;
-      color: var(--dark-ink);
-      box-shadow: 0 12px 30px -12px rgba(15, 23, 42, 0.4);
-      overflow: hidden;
-    }
-    .heal-ticker .tick-dot {
-      width: 9px; height: 9px; border-radius: 50%;
-      flex: none;
-      background: #fca5a5;
-      animation: tickDot 8s var(--ease-out) infinite;
-    }
-    .heal-ticker .tick-stage {
-      position: relative;
-      flex: 1;
-      height: 1.4em;
-      overflow: hidden;
-    }
-    .heal-ticker .tick-stage span {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      white-space: nowrap;
-      opacity: 0;
-      transform: translateY(6px);
-      animation: tickStage 8s var(--ease-out) infinite;
-    }
-    .heal-ticker .tick-stage span:nth-child(1) { animation-delay: 0s;  color: #fca5a5; }
-    .heal-ticker .tick-stage span:nth-child(2) { animation-delay: 2s;  color: var(--dark-ink); }
-    .heal-ticker .tick-stage span:nth-child(3) { animation-delay: 4s;  color: #fde68a; }
-    .heal-ticker .tick-stage span:nth-child(4) { animation-delay: 6s;  color: #6ee7b7; }
-    /* Each stage is visible for ~2s of the 8s loop (25% window). */
-    @keyframes tickStage {
-      0%      { opacity: 0; transform: translateY(6px); }
-      3%, 22% { opacity: 1; transform: none; }
-      25%,100%{ opacity: 0; transform: translateY(-6px); }
-    }
-    @keyframes tickDot {
-      0%, 24%   { background: #fca5a5; box-shadow: 0 0 0 0 rgba(248,113,113,0.5); }
-      25%, 49%  { background: #fca5a5; }
-      50%, 74%  { background: #fde68a; }
-      75%, 100% { background: #6ee7b7; box-shadow: 0 0 0 5px rgba(16,185,129,0); }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .heal-ticker .tick-dot { animation: none; background: #6ee7b7; }
-      .heal-ticker .tick-stage span { animation: none; opacity: 0; transform: none; }
-      .heal-ticker .tick-stage span:nth-child(4) { opacity: 1; }  /* show "live again" */
-    }
+    /* ── Device mock (hero) ───────────────────────────────────────── */
+    .mock { user-select: none; overflow: hidden; border-radius: 20px; border: 1px solid rgb(34 48 77 / 0.9); background: var(--surface); box-shadow: var(--shadow-float); text-align: left; }
+    .mock-bar { display: flex; height: 2.75rem; align-items: center; gap: 0.75rem; border-bottom: 1px solid rgb(34 48 77 / 0.8); background: var(--chrome); padding-inline: 0.875rem; }
+    .mock-dots { display: flex; gap: 0.375rem; flex-shrink: 0; }
+    .mock-dots i { width: 0.625rem; height: 0.625rem; border-radius: 9999px; background: var(--line); display: block; }
+    .mock-url { margin-inline: auto; display: flex; height: 2rem; width: 100%; max-width: 24rem; align-items: center; justify-content: center; gap: 0.5rem; border-radius: var(--radius-chip); border: 1px solid rgb(34 48 77 / 0.8); background: rgb(11 17 32 / 0.7); padding-inline: 0.75rem; font-family: var(--font-mono); font-size: 0.65625rem; color: var(--soft); }
+    .mock-body { display: grid; }
+    @media (min-width: 640px) { .mock-body { grid-template-columns: 190px minmax(0,1fr); } }
+    .mock-side { display: none; flex-direction: column; border-right: 1px solid rgb(34 48 77 / 0.7); background: rgb(14 22 39 / 0.6); padding: 0.75rem; }
+    @media (min-width: 640px) { .mock-side { display: flex; } }
+    .mock-navlink { display: flex; align-items: center; gap: 0.5rem; border-radius: var(--radius-chip); padding: 0.375rem 0.625rem; font-size: 0.75rem; font-weight: 500; color: var(--soft); }
+    .mock-navlink.active { border: 1px solid rgb(34 48 77 / 0.7); background: var(--lift); color: var(--ink); }
+    .mock-main { min-width: 0; padding: 1rem; }
+    @media (min-width: 640px) { .mock-main { padding: 1.25rem; } }
+    .mock-row { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 0.75rem; padding: 0.625rem 0.25rem; }
+    @media (min-width: 640px) { .mock-row { grid-template-columns: minmax(0,1fr) minmax(0,1.25fr) auto; } }
+    .mock-rows { border-block: 1px solid rgb(34 48 77 / 0.6); }
+    .mock-rows > div + div { border-top: 1px solid rgb(34 48 77 / 0.5); }
+    .pill-ok { display: inline-flex; align-items: center; gap: 0.375rem; border-radius: 9999px; border: 1px solid rgb(52 211 153 / 0.3); background: var(--ok-wash); padding: 0.25rem 0.625rem; font-size: 0.6875rem; font-weight: 600; color: var(--ok); }
+    .pill-new { display: inline-flex; align-items: center; gap: 0.25rem; border-radius: var(--radius-chip); background: var(--brand); padding: 0 0.625rem; height: 1.75rem; font-size: 0.6875rem; font-weight: 700; color: var(--canvas); }
+    .tag-healed { border-radius: 0.25rem; border: 1px solid rgb(252 211 77 / 0.3); background: var(--amber-wash); padding: 1px 0.375rem; font-family: var(--font-mono); font-size: 0.53rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--amber); }
 
-    /* Real-screenshot card inside the dark self-heal band. */
-    .heal-shot {
-      background: #fff;
-      border-radius: 14px;
-      padding: 10px;
-      margin: 6px 0 14px;
-      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.4);
-    }
-    .heal-shot img { display: block; width: 100%; height: auto; border-radius: 8px; }
-    .heal-shot-cap {
-      font-family: "Space Mono", monospace;
-      font-size: 0.72rem;
-      color: var(--dark-dim);
-      text-align: center;
-      margin: 0 0 44px;
-    }
+    /* ── step / card grids ────────────────────────────────────────── */
+    .step-icon { display: inline-flex; width: 2.25rem; height: 2.25rem; align-items: center; justify-content: center; border-radius: var(--radius-chip); border: 1px solid rgb(34 48 77 / 0.8); background: var(--lift); color: var(--soft); }
+    .step-no { font-family: var(--font-mono); font-size: 0.6875rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.18em; color: var(--amber); }
+    .feat-icon { display: inline-flex; width: 2rem; height: 2rem; flex-shrink: 0; align-items: center; justify-content: center; border-radius: var(--radius-chip); border: 1px solid rgb(34 48 77 / 0.8); background: var(--surface); color: var(--amber); }
+    .bento { display: grid; gap: 1.25rem; }
+    @media (min-width: 768px) { .bento { grid-template-columns: repeat(6, 1fr); } }
+    .span-2 { grid-column: span 2; } .span-3 { grid-column: span 3; }
+    @media (max-width: 767px) { .span-2, .span-3 { grid-column: auto; } }
 
-    /* ── Section scaffolding ──────────────────────────────────────── */
-    section { padding: 128px 0; }
-    /* Belt-and-suspenders with scroll-padding-top above: any element that is
-       an anchor jump target clears the sticky nav on landing. */
-    [id] { scroll-margin-top: 84px; }
-    .kicker {
-      font-family: "Space Mono", monospace;
-      font-size: 0.78rem;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--accent);
-      margin: 0 0 14px;
-    }
-    .headline {
-      font-size: clamp(2.1rem, 4.6vw, 3.4rem);
-      font-weight: 800;
-      letter-spacing: -0.034em;
-      line-height: 1.06;
-      margin: 0 0 16px;
-      max-width: 20ch;
-    }
-    .lede {
-      color: var(--ink-dim);
-      max-width: 58ch;
-      margin: 0 0 48px;
-      font-size: 1.05rem;
-    }
+    /* ── self-heal card ───────────────────────────────────────────── */
+    .heal-band { position: relative; overflow: hidden; border-block: 1px solid rgb(34 48 77 / 0.6); background: var(--abyss); }
+    .heal-grid { position: relative; display: grid; align-items: center; gap: 3rem; padding-block: 6rem; }
+    @media (min-width: 768px) { .heal-grid { padding-block: 8rem; } }
+    @media (min-width: 1024px) { .heal-grid { grid-template-columns: 0.95fr 1.05fr; gap: 4rem; } }
+    .heal-blueprint { position: absolute; inset: 0; opacity: 0.5; -webkit-mask-image: radial-gradient(ellipse 60% 75% at 82% 25%, #000, transparent 78%); mask-image: radial-gradient(ellipse 60% 75% at 82% 25%, #000, transparent 78%); }
+    .heal-card { overflow: hidden; border-radius: var(--radius-card); border: 1px solid var(--line); background: var(--surface); box-shadow: var(--shadow-float); }
+    .heal-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; border-bottom: 1px solid rgb(34 48 77 / 0.7); background: rgb(14 22 39 / 0.7); padding: 0.875rem 1.25rem; }
+    .diff { overflow-x: auto; }
+    .diff .ln { display: flex; white-space: pre; padding: 3px 0.75rem; font-family: var(--font-mono); font-size: 0.71rem; line-height: 1.6; }
+    .diff .ln.add { background: var(--ok-wash); color: var(--ok); }
+    .diff .ln.rem { background: var(--brand-wash); color: var(--brand-ink); }
+    .diff .ln .mk { width: 0.75rem; flex-shrink: 0; opacity: 0.8; }
+    .diff .ln .nn { width: 2rem; flex-shrink: 0; text-align: right; opacity: 0.6; }
+    .diff .ln .tx { padding-left: 0.5rem; }
+    .heal-steps li { display: flex; align-items: flex-start; gap: 0.625rem; border-radius: 0.75rem; border: 1px solid rgb(34 48 77 / 0.6); background: rgb(8 14 27 / 0.6); padding: 0.625rem 0.875rem; opacity: 0.55; transition: all 300ms; }
+    .heal-steps li.done { border-color: rgb(52 211 153 / 0.25); background: rgb(52 211 153 / 0.06); opacity: 1; }
+    .heal-steps li.active { border-color: rgb(252 211 77 / 0.3); background: rgb(252 211 77 / 0.06); opacity: 1; }
 
-    /* ── Steps ────────────────────────────────────────────────────── */
-    .steps { display: flex; flex-direction: column; gap: 20px; }
-    .step {
-      display: grid;
-      grid-template-columns: 130px 1fr 1fr;
-      gap: 28px;
-      align-items: center;
-      background: var(--bg-soft);
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      padding: 36px 40px;
-      /* Same calm hover-lift as the feature cards — house ease, GPU transform. */
-      transition: transform 240ms var(--ease-out), box-shadow 240ms var(--ease-out), border-color 240ms;
-    }
-    .step:hover {
-      transform: translateY(-3px);
-      border-color: rgba(185, 28, 28, 0.22);
-      box-shadow: 0 2px 4px rgba(15, 23, 42, 0.04), 0 18px 40px -16px rgba(15, 23, 42, 0.14);
-    }
-    @media (prefers-reduced-motion: reduce) { .step { transition: none; } .step:hover { transform: none; } }
-    .step-num {
-      font-family: "Space Mono", monospace;
-      font-size: clamp(2.6rem, 5vw, 4rem);
-      font-weight: 700;
-      color: transparent;
-      -webkit-text-stroke: 1.5px var(--accent);
-      line-height: 1;
-    }
-    .step h3 {
-      margin: 0 0 8px;
-      font-size: 1.35rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-    }
-    .step p { margin: 0; color: var(--ink-dim); font-size: 0.98rem; }
-    .step-visual {
-      background: var(--dark);
-      color: var(--dark-ink);
-      border-radius: 10px;
-      padding: 18px 20px;
-      font-family: "Space Mono", monospace;
-      font-size: 0.8rem;
-      line-height: 1.75;
-      overflow-x: auto;
-      white-space: nowrap;
-    }
-    .step-visual .dim { color: var(--dark-dim); }
-    .step-visual .ok { color: var(--ok); }
-    .step-visual .amber { color: #fbbf24; }
+    /* ── terminal (trust) ─────────────────────────────────────────── */
+    .term { overflow: hidden; border-radius: var(--radius-card); border: 1px solid rgb(34 48 77 / 0.8); background: var(--well); box-shadow: var(--shadow-card); }
+    .term-bar { display: flex; align-items: center; gap: 0.375rem; border-bottom: 1px solid rgb(34 48 77 / 0.7); background: rgb(14 22 39 / 0.7); padding: 0.625rem 1rem; }
+    .term-body { overflow-x: auto; padding: 1rem; font-family: var(--font-mono); font-size: 0.71rem; line-height: 1.95; }
+    @media (min-width: 640px) { .term-body { padding: 1.25rem; } }
+    .term-ok { display: flex; align-items: center; gap: 0.5rem; white-space: nowrap; }
+    .term-ok .lbl { min-width: 172px; color: var(--soft); }
+    @media (min-width: 640px) { .term-ok .lbl { min-width: 196px; } }
 
-    /* ── Self-heal (dark showcase) ───────────────────────────────── */
-    .heal {
-      background: var(--bg-soft);
-      color: var(--ink);
-      border: 1px solid var(--line);
-      border-radius: 24px;
-      padding: 90px 0;
-      margin: 0 16px;
-    }
-    .heal .kicker { color: var(--brand-yellow); }
-    .heal .headline { color: #fff; }
-    .heal .lede { color: var(--dark-dim); }
-    .heal-flow {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 14px;
-      font-family: "Space Mono", monospace;
-      font-size: 0.86rem;
-      margin-bottom: 44px;
-    }
-    .heal-node {
-      border: 1px solid rgba(148, 163, 184, 0.35);
-      border-radius: 999px;
-      padding: 9px 18px;
-      white-space: nowrap;
-    }
-    .heal-node.bad { border-color: rgba(248, 113, 113, 0.5); color: #fca5a5; }
-    .heal-node.good { border-color: rgba(16, 185, 129, 0.5); color: #6ee7b7; }
-    .heal-arrow { color: var(--dark-dim); }
-    .heal-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 18px;
-    }
-    /* Globe → map figure */
-    .wt-globe-fig { margin: 30px 0 34px; }
-    #wt-globe {
-      width: 100%; max-width: 760px; margin: 0 auto;
-      aspect-ratio: 760 / 460;
-      display: block;
-    }
-    .wt-globe-fig figcaption {
-      display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap;
-      margin-top: 10px; font-size: 0.9rem; color: var(--muted);
-    }
-    .wt-globe-btn {
-      font: inherit; font-size: 0.85rem; font-weight: 600; cursor: pointer;
-      padding: 6px 14px; border-radius: 999px;
-      color: var(--brand-yellow); background: rgba(252, 211, 77, 0.08);
-      border: 1px solid rgba(252, 211, 77, 0.3);
-      transition: background 150ms var(--ease-out), transform 150ms var(--ease-out);
-    }
-    .wt-globe-btn:hover { background: rgba(252, 211, 77, 0.16); transform: translateY(-1px); }
-    .heal-card {
-      background: rgba(30, 41, 59, 0.65);
-      border: 1px solid rgba(148, 163, 184, 0.18);
-      border-radius: var(--radius);
-      padding: 26px;
-    }
-    .heal-card h3 { margin: 0 0 8px; font-size: 1.05rem; color: #fff; letter-spacing: -0.01em; }
-    .heal-card p { margin: 0; font-size: 0.92rem; color: var(--dark-dim); }
-    .soon { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px;
-            font-size: 0.62rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase;
-            vertical-align: middle; color: var(--brand-yellow);
-            background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14); }
-    .pulse-dot {
-      display: inline-block;
-      width: 8px; height: 8px;
-      border-radius: 50%;
-      background: var(--ok);
-      margin-right: 8px;
-      animation: pulse 1.8s ease-in-out infinite;
-    }
-    @keyframes pulse {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.5); }
-      50% { box-shadow: 0 0 0 7px rgba(16, 185, 129, 0); }
-    }
+    /* ── install tabs ─────────────────────────────────────────────── */
+    .tabs { display: flex; gap: 0.375rem; border-bottom: 1px solid rgb(34 48 77 / 0.6); }
+    .tab { cursor: pointer; border: 0; background: transparent; border-bottom: 2px solid transparent; padding: 0.5rem 0.875rem; font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700; color: var(--faint); transition: color 150ms, border-color 150ms; }
+    .tab[aria-selected="true"] { color: var(--ink); border-color: var(--amber); }
+    .tabpanel { display: none; }
+    .tabpanel.show { display: block; }
 
-    /* ── Included grid ────────────────────────────────────────────── */
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 18px;
-    }
-    .card {
-      background: var(--bg-soft);
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      padding: 30px;
-      transition: transform 240ms var(--ease-out), box-shadow 240ms var(--ease-out), border-color 240ms;
-    }
-    .card:hover {
-      transform: translateY(-4px);
-      border-color: rgba(185, 28, 28, 0.28);
-      box-shadow:
-        0 2px 4px rgba(15, 23, 42, 0.04),
-        0 20px 44px -16px rgba(15, 23, 42, 0.16);
-    }
-    .card .icon {
-      width: 42px; height: 42px;
-      border-radius: 11px;
-      background: rgba(253, 230, 138, 0.55);
-      display: flex; align-items: center; justify-content: center;
-      margin-bottom: 16px;
-      transition: transform 240ms var(--ease-out), background 240ms;
-    }
-    .card:hover .icon { transform: scale(1.08) rotate(-3deg); background: rgba(253, 230, 138, 0.85); }
-    .card .icon svg { width: 21px; height: 21px; stroke: var(--brand-red); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-    .card h3 { margin: 0 0 8px; font-size: 1.08rem; font-weight: 800; letter-spacing: -0.015em; }
-    .card p { margin: 0; color: var(--ink-dim); font-size: 0.93rem; }
+    /* ── cost grid / pricing ──────────────────────────────────────── */
+    .cost { display: grid; gap: 1rem; }
+    @media (min-width: 640px) { .cost { grid-template-columns: repeat(3, 1fr); } }
 
-    /* ── Compare table ────────────────────────────────────────────── */
-    .compare-wrap { overflow-x: auto; }
-    .compare {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.95rem;
-      background: var(--bg-soft);
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      overflow: hidden;
-    }
-    .compare th, .compare td {
-      padding: 14px 18px;
-      text-align: left;
-      border-bottom: 1px solid var(--line);
-    }
-    .compare thead th {
-      font-family: "Space Mono", monospace;
-      font-size: 0.75rem;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--ink-dim);
-      background: var(--bg-soft);
-    }
-    .compare tbody tr:last-child td { border-bottom: none; }
-    .compare td:first-child { color: var(--ink-dim); }
-    .compare thead th:first-child { color: var(--ink); }
-    .compare thead th.wt-col { color: var(--brand-yellow); background: rgba(252, 211, 77, 0.08); }
-    .compare .win { font-weight: 800; }
-    .compare .win td { background: rgba(239, 68, 68, 0.08); color: var(--ink); }
-    .compare td.wt-cell { background: rgba(252, 211, 77, 0.06); font-weight: 700; color: var(--ink); }
-    .footnote { font-size: 0.8rem; color: var(--ink-dim); margin-top: 14px; }
+    /* ── globe ────────────────────────────────────────────────────── */
+    .globe-wrap { position: relative; display: flex; justify-content: center; }
+    #wt-globe { width: 100%; max-width: 520px; aspect-ratio: 1; }
+    #wt-globe canvas, #wt-globe svg { width: 100%; height: 100%; }
+    .globe-toggle { margin-top: 1rem; }
 
-    /* ── Pricing teaser ───────────────────────────────────────────── */
-    .pricing-band {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 18px;
-    }
-    .price-card {
-      background: var(--bg-soft);
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      padding: 36px;
-    }
-    .price-card.free { border: 2px solid var(--accent); }
-    .price-card .tier {
-      font-family: "Space Mono", monospace;
-      font-size: 0.78rem;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--accent);
-      margin: 0 0 10px;
-    }
-    .price-card h3 { font-size: 1.8rem; margin: 0 0 6px; letter-spacing: -0.02em; }
-    .price-card p { color: var(--ink-dim); font-size: 0.95rem; margin: 0 0 18px; }
-    .price-card ul {
-      margin: 0; padding: 0;
-      list-style: none;
-      color: var(--ink-dim);
-      font-size: 0.92rem;
-    }
-    .price-card li { padding: 5px 0 5px 26px; position: relative; }
-    .price-card li::before {
-      content: "✓";
-      position: absolute; left: 0;
-      color: var(--ok);
-      font-weight: 700;
-    }
+    /* ── compare table ────────────────────────────────────────────── */
+    .cmp { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    .cmp th, .cmp td { padding: 0.75rem 0.875rem; text-align: left; border-bottom: 1px solid rgb(34 48 77 / 0.6); vertical-align: top; }
+    .cmp thead th { font-family: var(--font-mono); font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--faint); }
+    .cmp td:first-child { color: var(--ink); font-weight: 600; }
+    .cmp .yes { color: var(--ok); } .cmp .no { color: var(--faint); }
 
-    /* ── Final CTA ────────────────────────────────────────────────── */
-    .cta-final { text-align: center; padding: 130px 0; }
-    .cta-final h2 {
-      font-size: clamp(2.2rem, 5vw, 3.6rem);
-      font-weight: 900;
-      letter-spacing: -0.035em;
-      line-height: 1.05;
-      margin: 0 auto 16px;
-      max-width: 18ch;
-    }
-    .cta-final p { color: var(--ink-dim); margin: 0 0 36px; }
-    .cta-final .hero-actions { justify-content: center; }
-
-    /* ── Footer ───────────────────────────────────────────────────── */
-    footer {
-      border-top: 1px solid var(--line);
-      padding: 44px 0 56px;
-      font-size: 0.88rem;
-      color: var(--ink-dim);
-    }
-    .foot-grid {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 40px 72px;
-      margin-bottom: 34px;
-    }
-    .foot-col h4 {
-      font-family: "Space Mono", monospace;
-      font-size: 0.72rem;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--ink);
-      margin: 0 0 12px;
-    }
-    .foot-col a {
-      display: block;
-      text-decoration: none;
-      padding: 3px 0;
-      color: var(--ink-dim);
-    }
-    .foot-col a:hover { color: var(--ink); }
-    .foot-legal { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; }
-
-    /* ── Responsive ───────────────────────────────────────────────── */
-    @media (max-width: 900px) {
-      .step { grid-template-columns: 70px 1fr; }
-      .step-visual { grid-column: 1 / -1; }
-      .heal-grid, .grid { grid-template-columns: 1fr; }
-      .pricing-band { grid-template-columns: 1fr; }
-    }
-    @media (max-width: 640px) {
-      /* Don't hide the nav on phones (dead end). Let it wrap under the brand
-         and shrink so every link stays reachable, with the Download button
-         always last. */
-      .nav-inner { flex-wrap: wrap; gap: 8px 14px; padding: 12px 16px; }
-      .nav-links { flex-wrap: wrap; gap: 2px 4px; width: 100%; justify-content: flex-start; }
-      .nav-links a { padding: 6px 9px; font-size: 0.84rem; }
-      .nav-links a.btn { margin-left: auto; }
-      .hero { padding: 72px 0 60px; }
-      section { padding: 64px 0; }
-      .step { padding: 26px; gap: 18px; }
-      .heal { margin: 0; border-radius: 0; }
-    }
-    /* Very narrow phones: drop the two lowest-priority links (Blog, Under the
-       hood) rather than let the bar get too tall — the key ones stay. */
-    @media (max-width: 420px) {
-      .nav-links a.nav-secondary { display: none; }
-    }
+    .cta-band { border-top: 1px solid rgb(34 48 77 / 0.5); background: var(--abyss); }
   </style>
 </head>
 <body>
 
-  <!-- ── Nav ─────────────────────────────────────────────────────── -->
-  <header class="nav">
-    <div class="nav-inner">
-      <a class="brand" href="#top">
-        <svg class="wt-mark wt-mark-sm" viewBox="0 0 64 64" role="img" aria-label="Wt logo">
-          <rect x="4" y="4" width="56" height="56" rx="12" fill="#fde68a" stroke="#0f172a" stroke-width="4"/>
-          <text x="32" y="42" text-anchor="middle" font-family="'DM Sans', system-ui, sans-serif" font-size="26" font-weight="800" fill="#b91c1c">Wt</text>
-        </svg>
-        <span>WatchTower</span>
+  <a href="#main" class="skip-link">Skip to content</a>
+
+  <!-- ── Nav ──────────────────────────────────────────────────────── -->
+  <header class="ds-nav">
+    <div class="ds-nav-inner">
+      <a href="/WatchTower/" class="ds-brand brand-row" aria-label="WatchTower home">
+        <span class="mark" style="width:30px;height:30px">
+          <span class="mark-beacon"></span>
+          <span class="mark-badge" style="font-size:14px">Wt<span class="mark-sheen"></span></span>
+        </span>
+        <span class="ds-wordmark">WatchTower</span>
+        <span class="ds-ver">v2.2.3</span>
       </a>
-      <nav class="nav-links" aria-label="Site">
-        <a href="/WatchTower/features/">Features</a>
-        <a href="#how">How it works</a>
-        <a class="nav-secondary" href="#trust">Security</a>
-        <a href="#install">Install</a>
-        <a class="nav-secondary" href="/WatchTower/how-it-works/">Under the hood</a>
-        <a href="/WatchTower/compare/">Compare</a>
-        <a href="/WatchTower/pricing/">Pricing</a>
-        <a class="nav-secondary" href="/WatchTower/blog/">Blog</a>
-        <a href="https://github.com/sinhaankur/WatchTower" target="_blank" rel="noopener">GitHub</a>
-        <a class="btn btn-primary btn-small" href="https://github.com/sinhaankur/WatchTower/releases/latest" target="_blank" rel="noopener">Download</a>
+
+      <nav class="ds-links" aria-label="Primary">
+        <a class="ds-link" href="./features/">Features</a>
+        <a class="ds-link" href="./how-it-works/">How it works</a>
+        <a class="ds-link" href="./compare/">Compare</a>
+        <a class="ds-link" href="./pricing/">Pricing</a>
+        <a class="ds-link" href="./viewer.html">Docs</a>
+        <a class="ds-link" href="./blog/">Blog</a>
+      </nav>
+
+      <div class="ds-nav-actions">
+        <a class="ds-nav-demo" href="https://github.com/sinhaankur/WatchTower" target="_blank" rel="noopener">
+          <span class="blip"></span> Star on GitHub
+        </a>
+        <a class="js-download btn btn-primary btn-sm" href="https://github.com/sinhaankur/WatchTower/releases/latest" target="_blank" rel="noopener" aria-label="Download WatchTower">
+          <span class="js-dl-label">Download</span>
+        </a>
+      </div>
+
+      <div class="ds-mobile-actions">
+        <a class="js-download btn btn-primary btn-sm" href="https://github.com/sinhaankur/WatchTower/releases/latest" target="_blank" rel="noopener">
+          <span class="js-dl-label">Download</span>
+        </a>
+        <button type="button" class="ds-burger" id="nav-burger" aria-expanded="false" aria-controls="nav-drawer" aria-label="Open menu">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 4h12M2 8h12M2 12h12"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="ds-drawer" id="nav-drawer">
+      <nav class="ds-drawer-inner" aria-label="Mobile">
+        <a href="./features/">Features <span>›</span></a>
+        <a href="./how-it-works/">How it works <span>›</span></a>
+        <a href="./compare/">Compare <span>›</span></a>
+        <a href="./pricing/">Pricing <span>›</span></a>
+        <a href="./viewer.html">Docs <span>›</span></a>
+        <a href="./blog/">Blog <span>›</span></a>
+        <a href="https://github.com/sinhaankur/WatchTower" target="_blank" rel="noopener">GitHub <span>›</span></a>
       </nav>
     </div>
   </header>
 
-  <!-- ── Hero ────────────────────────────────────────────────────── -->
-  <main id="top">
-    <!-- Decorative parallax glows — brand-tinted, drift on scroll for depth.
-         Purely ornamental (aria-hidden), disabled for reduced-motion. -->
-    <div class="para-glow para-glow--a" data-parallax="0.18" aria-hidden="true"></div>
-    <div class="para-glow para-glow--b" data-parallax="0.3" aria-hidden="true"></div>
+  <main id="main">
+
+  <!-- ── Hero ─────────────────────────────────────────────────────── -->
+  <section class="hero">
+    <div class="hero-grid blueprint" aria-hidden="true"></div>
     <div class="wrap">
-      <section class="hero hero-grid" style="padding-bottom: 70px;">
-        <div>
-        <div class="hero-brand reveal">
-          <svg class="wt-mark wt-mark-lg" viewBox="0 0 64 64" role="img" aria-label="WatchTower logo">
-            <rect x="4" y="4" width="56" height="56" rx="12" fill="#fde68a" stroke="#0f172a" stroke-width="4"/>
-            <text x="32" y="42" text-anchor="middle" font-family="'DM Sans', system-ui, sans-serif" font-size="26" font-weight="800" fill="#b91c1c">Wt</text>
-          </svg>
-        </div>
-        <p class="eyebrow reveal" style="--d:30ms;">Open source · Runs on computers you already own</p>
-        <h1 class="reveal" style="--d:60ms;">Turn the computers you already own into <span class="mark">your personal cloud.</span></h1>
-        <p class="sub reveal" style="--d:120ms;">
-          Point WatchTower at your GitHub repo and your site is live — database,
-          backups, and a private URL included, for $0/month. <strong>When a deploy
-          breaks, it fixes itself.</strong>
+      <div class="hero-inner">
+        <p class="hero-badge rise">
+          <span class="live"><span class="dot dot-ok"></span>Live</span>
+          WatchTower v2.2.3 · free forever
         </p>
-        <div class="hero-actions reveal" style="--d:180ms;">
-          <a class="btn btn-primary btn-download js-download" href="https://github.com/sinhaankur/WatchTower/releases/latest" target="_blank" rel="noopener" aria-label="Download WatchTower">
-            <svg class="dl-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M5 21h14"/></svg>
-            <span class="dl-text"><span class="dl-label js-dl-label">Download</span><span class="dl-sub js-dl-sub">Free · macOS, Linux &amp; Windows</span></span>
+        <h1 class="h1 rise" style="animation-delay:60ms">
+          Your own Vercel, on a computer you already own<span class="cursor" aria-hidden="true"></span>
+        </h1>
+        <p class="hero-lead rise" style="animation-delay:120ms">
+          Deploy from GitHub with a database, encrypted backups and a private URL — for
+          $0 a month. And when a deploy breaks, WatchTower diagnoses the failure and
+          ships the fix itself.
+        </p>
+
+        <div class="hero-cta rise" style="animation-delay:180ms">
+          <a class="js-download btn btn-primary btn-lg btn-block" href="https://github.com/sinhaankur/WatchTower/releases/latest" target="_blank" rel="noopener" aria-label="Download WatchTower" style="flex-direction:column;line-height:1.1">
+            <span class="js-dl-label" style="font-weight:800">Download for free</span>
+            <span class="js-dl-sub mono" style="font-size:0.7rem;opacity:0.82;font-weight:600"></span>
           </a>
-          <a class="btn btn-ghost" href="https://github.com/sinhaankur/WatchTower" target="_blank" rel="noopener">★ Star on GitHub</a>
-        </div>
-        <p class="hero-otherplatforms reveal" style="--d:195ms; margin:.6rem 0 0; font-size:.85rem;">
-          <a class="js-download-all" href="https://github.com/sinhaankur/WatchTower/releases/latest" target="_blank" rel="noopener" style="color:var(--muted); text-decoration: underline; text-underline-offset: 3px;">Need a different platform or version?</a>
-        </p>
-        <div class="install-line reveal" style="--d:210ms;" role="group" aria-label="Install with one command">
-          <span><span class="prompt">$</span> <span class="cmd" id="pip-cmd">curl -fsSL https://sinhaankur.github.io/WatchTower/install.sh | sh</span></span>
-          <button type="button" class="install-copy" id="pip-copy" aria-label="Copy install command">copy</button>
-        </div>
-        <p class="reveal" style="--d:225ms; margin:.5rem 0 0; font-size:.82rem; color:var(--muted);">
-          or <a href="#install" style="color:var(--ink-dim); text-decoration:underline; text-underline-offset:3px;">brew, pip, Docker &amp; direct download →</a>
-        </p>
-        <p class="hero-meta reveal" style="--d:240ms;">
-          <span class="version-badge">v2.2.3 · Open Source</span>
-          <span>Apache-2.0 + ELv2</span>
-          <span>macOS · Linux · Windows</span>
-          <span>On PyPI · Rootless Podman</span>
-        </p>
+          <a class="btn btn-secondary btn-lg btn-block" href="#self-heal">
+            Watch it heal a deploy
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v10M4 9l4 4 4-4"/></svg>
+          </a>
         </div>
 
-        <div class="hero-visual reveal" style="--d:220ms;">
-          <div class="browser-frame">
-            <div class="browser-bar"><span></span><span></span><span></span><em>watchtower — running on your machine</em></div>
-            <img src="./screenshots/app-live.png" width="1600" height="819"
-                 alt="WatchTower's Applications page: my-portfolio and landing-page are live; analytics-api failed and the card explains why — a code error in src/routes/events.ts line 41 — with a View log link."
-                 fetchpriority="high">
-          </div>
-          <div class="heal-ticker" role="img" aria-label="A failed deploy is diagnosed, fixed, and back live — automatically.">
-            <span class="tick-dot" aria-hidden="true"></span>
-            <span class="tick-stage" aria-hidden="true">
-              <span>✗ deploy failed — port 8080 in use</span>
-              <span>◇ diagnosing… classified: port conflict</span>
-              <span>◆ fix applied — remapped port, retrying</span>
-              <span>✓ live again — healed in 12s, no human needed</span>
+        <div class="install-pill rise" style="animation-delay:240ms">
+          <span aria-hidden="true" class="mono" style="color:var(--faint);font-size:0.72rem">$</span>
+          <code id="pip-cmd">pip install watchtower-cloud</code>
+          <button class="copy" id="pip-copy" type="button">copy</button>
+        </div>
+
+        <p class="hero-trust rise" style="animation-delay:300ms">
+          No telemetry · Rootless Podman · Private over Tailscale · Open source
+        </p>
+      </div>
+
+      <!-- Device mock -->
+      <div class="hero-mock-wrap">
+        <figure class="mock" aria-hidden="true" style="margin:0">
+          <div class="mock-bar">
+            <span class="mock-dots"><i></i><i></i><i></i></span>
+            <span class="mock-url">
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" class="c-ok"><rect x="2.5" y="5.5" width="7" height="4.5" rx="1"/><path d="M4 5.5V4a2 2 0 0 1 4 0v1.5"/></svg>
+              <span style="overflow:hidden;text-overflow:ellipsis">shop.tail7c2.ts.net</span>
+              <span class="faint" style="white-space:nowrap">· private via Tailscale</span>
             </span>
           </div>
-        </div>
-      </section>
-      <a class="scroll-cue reveal" style="--d:300ms;" href="#how" aria-label="See how it works">
-        <span>See how it works</span>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-      </a>
-    </div>
+          <div class="mock-body">
+            <aside class="mock-side">
+              <div style="display:flex;align-items:center;gap:0.5rem;padding:0.375rem 0.375rem">
+                <span class="mark" style="width:22px;height:22px"><span class="mark-badge" style="font-size:10px">Wt</span></span>
+                <span style="font-size:0.8rem;font-weight:800;letter-spacing:-0.02em">WatchTower</span>
+              </div>
+              <div style="margin-top:0.75rem;display:flex;flex-direction:column;gap:2px">
+                <span class="mock-navlink">Overview</span>
+                <span class="mock-navlink active">Sites</span>
+                <span class="mock-navlink">Databases</span>
+                <span class="mock-navlink">Remote access</span>
+                <span class="mock-navlink">Backups</span>
+                <span class="mock-navlink">Logs</span>
+              </div>
+              <div style="margin-top:1.5rem;border-radius:var(--radius-chip);border:1px solid rgb(34 48 77 / 0.7);background:rgb(17 26 46 / 0.7);padding:0.625rem">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem">
+                  <span class="mono" style="font-size:0.625rem;font-weight:700">studio-mac</span>
+                  <span class="c-ok" style="display:flex;align-items:center;gap:0.25rem;font-size:0.625rem;font-weight:600"><span class="dot dot-ok"></span>ready</span>
+                </div>
+                <p class="mono faint" style="margin-top:0.25rem;font-size:0.59rem">4 cores · 8 GB · 61 GB free</p>
+                <div style="margin-top:0.5rem;height:4px;overflow:hidden;border-radius:9999px;background:rgb(34 48 77 / 0.7)"><span style="display:block;height:100%;width:25%;border-radius:9999px;background:rgb(52 211 153 / 0.8)"></span></div>
+              </div>
+            </aside>
 
-    <!-- ── How it works: three steps ─────────────────────────────── -->
-    <div class="wrap">
-      <section id="how">
-        <p class="kicker reveal">How it works</p>
-        <h2 class="headline reveal" style="--d:60ms;">Live in three steps.</h2>
-        <p class="lede reveal" style="--d:120ms;">
-          No YAML, no reverse-proxy homework, no cloud account. The app sets up
-          everything it needs — including Podman — in one click.
-        </p>
+            <div class="mock-main">
+              <div style="display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:0.75rem">
+                <div>
+                  <p class="mono faint" style="font-size:0.59rem;font-weight:700;text-transform:uppercase;letter-spacing:0.16em">studio-mac / sites</p>
+                  <h3 style="margin-top:0.25rem;font-size:1.125rem;font-weight:800;letter-spacing:-0.02em">Sites</h3>
+                </div>
+                <div style="display:flex;align-items:center;gap:0.5rem">
+                  <span class="pill-ok"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.3 5 8.7l4.5-5.2"/></svg>3 live</span>
+                  <span class="pill-new">+ New site</span>
+                </div>
+              </div>
 
-        <div class="steps">
-          <article class="step reveal">
-            <span class="step-num" aria-hidden="true">01</span>
-            <div>
-              <h3>Install on the machine you have</h3>
-              <p>Download the desktop app for Mac, Linux, or Windows — or
-              <span class="mono">pip install watchtower-podman</span>. That spare laptop
-              or mini-PC in the drawer? That's your server now.</p>
+              <div style="margin-top:1rem;display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;border-bottom:1px solid rgb(34 48 77 / 0.6);padding-bottom:0.875rem">
+                <div>
+                  <p style="display:flex;align-items:baseline;gap:0.375rem"><span class="tnum" style="font-size:1.875rem;font-weight:900;line-height:1;letter-spacing:-0.04em">3</span><span style="font-size:0.75rem;font-weight:600;color:var(--soft)">sites live</span></p>
+                  <p class="mono faint" style="margin-top:0.25rem;font-size:0.625rem">0 failed · 1 healed today · 4 total</p>
+                </div>
+                <p class="muted" style="display:flex;align-items:center;gap:0.375rem;font-size:0.6875rem;font-weight:500"><span class="pill-ok" style="width:1rem;height:1rem;padding:0;justify-content:center;border-radius:9999px"><svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="3"><path d="M2.5 6.3 5 8.7l4.5-5.2"/></svg></span>Nothing needs you</p>
+              </div>
+
+              <div class="mock-rows" style="margin-top:0.75rem">
+                <div class="mock-row">
+                  <div style="min-width:0"><p style="display:flex;align-items:center;gap:0.375rem;font-size:0.8rem;font-weight:700">shop <span class="tag-healed">self-healed</span></p><p class="mono faint" style="margin-top:2px;font-size:0.625rem">main · 9f3c2a1 · 4 min ago</p></div>
+                  <span class="mono muted" style="font-size:0.66rem">shop.tail7c2.ts.net</span>
+                  <span class="c-ok" style="display:flex;align-items:center;justify-content:flex-end;gap:0.375rem;font-size:0.72rem;font-weight:600"><svg width="14" height="14" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="3"><path d="M2.5 6.3 5 8.7l4.5-5.2"/></svg>Live</span>
+                </div>
+                <div class="mock-row">
+                  <div style="min-width:0"><p style="font-size:0.8rem;font-weight:700">api</p><p class="mono faint" style="margin-top:2px;font-size:0.625rem">main · c41e0b7 · 2 h ago</p></div>
+                  <span class="mono muted" style="font-size:0.66rem">api.tail7c2.ts.net</span>
+                  <span class="c-ok" style="display:flex;align-items:center;justify-content:flex-end;gap:0.375rem;font-size:0.72rem;font-weight:600"><svg width="14" height="14" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="3"><path d="M2.5 6.3 5 8.7l4.5-5.2"/></svg>Live</span>
+                </div>
+                <div class="mock-row">
+                  <div style="min-width:0"><p style="font-size:0.8rem;font-weight:700">notes</p><p class="mono faint" style="margin-top:2px;font-size:0.625rem">main · 7d2a9e4 · yesterday</p></div>
+                  <span class="mono muted" style="font-size:0.66rem">notes.tail7c2.ts.net</span>
+                  <span class="c-ok" style="display:flex;align-items:center;justify-content:flex-end;gap:0.375rem;font-size:0.72rem;font-weight:600"><svg width="14" height="14" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="3"><path d="M2.5 6.3 5 8.7l4.5-5.2"/></svg>Live</span>
+                </div>
+                <div class="mock-row">
+                  <div style="min-width:0"><p style="font-size:0.8rem;font-weight:700">docs</p><p class="mono faint" style="margin-top:2px;font-size:0.625rem">main · 55c1f08 · 3 days ago</p></div>
+                  <span class="mono muted" style="font-size:0.66rem">docs.tail7c2.ts.net</span>
+                  <span class="muted" style="display:flex;align-items:center;justify-content:flex-end;gap:0.375rem;font-size:0.72rem;font-weight:600"><span style="width:8px;height:8px;border-radius:9999px;border:1px solid var(--faint)"></span>Stopped</span>
+                </div>
+              </div>
+
+              <div class="mono faint" style="margin-top:0.875rem;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.5rem;font-size:0.625rem">
+                <span>Backups on · last night 03:12</span>
+                <span>0 ports open</span>
+              </div>
             </div>
-            <div class="step-visual" aria-hidden="true">
-              <span class="dim">$</span> pip install watchtower-podman<br>
-              <span class="ok">✓</span> Podman ready · backend up<br>
-              <span class="ok">✓</span> Open http://127.0.0.1:8000
-            </div>
-          </article>
-
-          <article class="step reveal">
-            <span class="step-num" aria-hidden="true">02</span>
-            <div>
-              <h3>Sign in with GitHub, pick a repo</h3>
-              <p>Or start from the app catalog. WatchTower builds your project in a
-              rootless container and wires up a database if you need one — connection
-              string included.</p>
-            </div>
-            <div class="step-visual" aria-hidden="true">
-              <span class="dim">repo</span> you/your-website <span class="dim">· branch</span> main<br>
-              <span class="dim">db</span> postgres:16 <span class="ok">→ DATABASE_URL set</span><br>
-              <span class="amber">●</span> building…
-            </div>
-          </article>
-
-          <article class="step reveal">
-            <span class="step-num" aria-hidden="true">03</span>
-            <div>
-              <h3>Click Deploy — get a URL</h3>
-              <p>Private over your Tailscale network by default; go public through a
-              Cloudflare tunnel when you're ready. Push to GitHub and it redeploys.</p>
-            </div>
-            <div class="step-visual" aria-hidden="true">
-              <span class="ok">✓ deployed</span> your-website <span class="dim">in 41s</span><br>
-              <span class="dim">private</span> https://your-pc.tailnet.ts.net<br>
-              <span class="dim">public&nbsp;</span> https://yoursite.com
-            </div>
-          </article>
-        </div>
-      </section>
-    </div>
-
-    <!-- ── Self-healing: the differentiator ──────────────────────── -->
-    <section class="heal" id="self-healing">
-      <div class="wrap">
-        <p class="kicker reveal">Then it keeps it running</p>
-        <h2 class="headline reveal" style="--d:60ms;">The only self-hosting platform that fixes its own failures.</h2>
-        <p class="lede reveal" style="--d:120ms;">
-          Coolify, Dokploy, Umbrel, and CasaOS all let you self-host.
-          None of them fix a broken deploy for you.
-        </p>
-
-        <div class="heal-flow reveal" style="--d:160ms;" role="img" aria-label="A failed deploy is diagnosed, fixed, and redeployed automatically">
-          <span class="heal-node bad">✗ deploy failed</span>
-          <span class="heal-arrow">→</span>
-          <span class="heal-node">diagnosed: port conflict</span>
-          <span class="heal-arrow">→</span>
-          <span class="heal-node">fix applied</span>
-          <span class="heal-arrow">→</span>
-          <span class="heal-node good"><span class="pulse-dot"></span>live again</span>
-        </div>
-
-        <div class="heal-shot reveal" style="--d:220ms;">
-          <img src="./screenshots/self-heal-card.png" width="1400" height="233" loading="lazy"
-               alt="A real failed project card in WatchTower: 'The build failed on a code error in src/routes/events.ts:41: Cannot find name Tracker' with a View log link.">
-        </div>
-        <p class="heal-shot-cap reveal" style="--d:260ms;">not a mockup — a real failed deploy explaining itself</p>
-
-        <div class="heal-grid">
-          <article class="heal-card reveal">
-            <h3>Diagnoses the cause</h3>
-            <p>Port conflicts, registry flakes, out-of-memory, bad env vars — failures
-            are classified, not just logged.</p>
-          </article>
-          <article class="heal-card reveal" style="--d:80ms;">
-            <h3>Fixes and retries — with guardrails</h3>
-            <p>With autonomy on, safe fixes are applied and the deploy retried. A thrash
-            guardrail stops it from fixing recklessly.</p>
-          </article>
-          <article class="heal-card reveal" style="--d:160ms;">
-            <h3>Asks when it shouldn't guess</h3>
-            <p>Anything it can't safely auto-fix waits in your approval queue with an AI
-            root-cause analysis attached.</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- ── Fast & uninterrupted ──────────────────────────────────── -->
-    <section class="heal" id="fast">
-      <div class="wrap">
-        <p class="kicker reveal">And it serves like a real cloud</p>
-        <h2 class="headline reveal" style="--d:60ms;">Fast everywhere. Doesn&rsquo;t blink.</h2>
-        <p class="lede reveal" style="--d:120ms;">
-          A home box is one machine in one place. WatchTower makes it behave like a
-          fleet &mdash; close to every visitor, and still serving while it updates or
-          a machine drops.
-        </p>
-
-        <div class="heal-flow reveal" style="--d:160ms;" role="img" aria-label="A visitor is served from the Cloudflare edge, backed by your mesh of machines">
-          <span class="heal-node good"><span class="pulse-dot"></span>visitor</span>
-          <span class="heal-arrow">→</span>
-          <span class="heal-node">edge cache (free)</span>
-          <span class="heal-arrow">→</span>
-          <span class="heal-node">your mesh of machines</span>
-        </div>
-
-        <!-- Globe → map: your fleet, anywhere. Drag to rotate; flatten to a map. -->
-        <figure class="wt-globe-fig reveal" style="--d:200ms;">
-          <div id="wt-globe" role="img" aria-label="An interactive globe of the world that unrolls into a flat map — your machines, anywhere."></div>
-          <figcaption>
-            <span>Your fleet, anywhere &mdash; drag to spin.</span>
-            <button type="button" id="wt-globe-toggle" class="wt-globe-btn">Flatten to map</button>
-          </figcaption>
+          </div>
         </figure>
+      </div>
+    </div>
+  </section>
 
-        <div class="heal-grid">
-          <article class="heal-card reveal">
-            <h3>Fast everywhere</h3>
-            <p>One toggle puts a free Cloudflare edge in front: your uplink serves each
-            asset once, the edge serves it to the world. Every deploy auto-purges the
-            edge, so a fix is live immediately &mdash; never a stale page.</p>
-          </article>
-          <article class="heal-card reveal" style="--d:80ms;">
-            <h3>Doesn&rsquo;t blink when a machine dies</h3>
-            <p>Your devices form a live mesh. If one drops, a standby is already up and
-            serving &mdash; and the edge covers the seconds in between.</p>
-          </article>
-          <article class="heal-card reveal" style="--d:160ms;">
-            <h3>Zero-downtime deploys <span class="soon">on the way</span></h3>
-            <p>Blue-green cutover: the new version is started and health-checked before
-            the old one steps aside, so not a single request is dropped. On the roadmap.</p>
-          </article>
+  <!-- ── How it works ─────────────────────────────────────────────── -->
+  <section id="how" class="section section-top">
+    <div class="wrap">
+      <div class="max-2xl">
+        <p class="ds-eyebrow">How it works</p>
+        <h2 class="h2" style="margin-top:1rem">From a GitHub repo to a private URL in three steps.</h2>
+        <p class="lead" style="margin-top:1rem">No Dockerfiles to babysit, no reverse proxy to configure, no hosting bill at the end of the month.</p>
+      </div>
+
+      <ol class="grid-3" style="margin-top:3rem;list-style:none;padding:0">
+        <li class="card card-hover card-pad">
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <span class="step-no">Step 1</span>
+            <span class="step-icon"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 4a2 2 0 0 1 2-2h3l2 2h3a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4Z"/></svg></span>
+          </div>
+          <h3 class="h3" style="margin-top:1.25rem;font-size:1.125rem">Point it at a repo</h3>
+          <p class="muted" style="margin-top:0.5rem;font-size:0.84rem">Connect GitHub and pick a repository. WatchTower detects Next.js, Node, Python, Go, Rails or a plain Dockerfile and builds it with no config.</p>
+          <div class="mini" style="margin-top:1.5rem">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem"><span style="color:var(--ink)">ankur/shop</span><span class="c-ok" style="display:flex;align-items:center;gap:0.375rem"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="3"><path d="M2.5 6.3 5 8.7l4.5-5.2"/></svg>selected</span></div>
+            <div style="margin-top:0.5rem;display:flex;justify-content:space-between;color:var(--faint)"><span>ankur/api</span><span>Node</span></div>
+            <div style="margin-top:0.375rem;display:flex;justify-content:space-between;color:var(--faint)"><span>ankur/notes</span><span>Astro</span></div>
+          </div>
+        </li>
+        <li class="card card-hover card-pad">
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <span class="step-no">Step 2</span>
+            <span class="step-icon"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1.5" y="2.5" width="13" height="8" rx="1"/><path d="M5.5 13.5h5M8 10.5v3"/></svg></span>
+          </div>
+          <h3 class="h3" style="margin-top:1.25rem;font-size:1.125rem">Choose where it lives</h3>
+          <p class="muted" style="margin-top:0.5rem;font-size:0.84rem">Your laptop, a mini PC in the closet, or a $5 box in a rack. The desktop app and the headless daemon run the same engine.</p>
+          <div class="mini" style="margin-top:1.5rem">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem"><span style="color:var(--ink)">studio-mac</span><span class="c-ok" style="display:flex;align-items:center;gap:0.375rem"><span class="dot dot-ok"></span>ready</span></div>
+            <p class="faint" style="margin-top:0.25rem">4 cores · 8 GB · rootless Podman</p>
+            <div style="margin-top:0.5rem;display:flex;justify-content:space-between;border-top:1px solid rgb(34 48 77 / 0.6);padding-top:0.5rem;color:var(--faint)"><span>Add a headless box</span><span>+</span></div>
+          </div>
+        </li>
+        <li class="card card-hover card-pad">
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <span class="step-no">Step 3</span>
+            <span class="step-icon"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6.5 9.5 9.5 6.5M5 11l-1.5 1.5a2.5 2.5 0 0 1-3.5-3.5L1.5 7.5M11 5l1.5-1.5a2.5 2.5 0 0 1 3.5 3.5L14.5 8.5"/></svg></span>
+          </div>
+          <h3 class="h3" style="margin-top:1.25rem;font-size:1.125rem">Share the URL</h3>
+          <p class="muted" style="margin-top:0.5rem;font-size:0.84rem">Every site gets a private HTTPS address on your tailnet. Invite a device and it just loads — no port forwarding, no public IP, no certbot.</p>
+          <div class="mini" style="margin-top:1.5rem">
+            <div style="display:flex;align-items:center;gap:0.5rem"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" class="c-ok" style="flex-shrink:0"><rect x="2.5" y="5.5" width="7" height="4.5" rx="1"/><path d="M4 5.5V4a2 2 0 0 1 4 0v1.5"/></svg><span style="color:var(--ink)">shop.tail7c2.ts.net</span></div>
+            <div style="margin-top:0.625rem;display:flex;flex-wrap:wrap;gap:0.375rem;font-size:0.56rem">
+              <span style="border-radius:0.25rem;border:1px solid rgb(52 211 153 / 0.3);background:var(--ok-wash);padding:2px 0.375rem;color:var(--ok)">HTTPS</span>
+              <span style="border-radius:0.25rem;border:1px solid rgb(34 48 77 / 0.8);background:var(--surface);padding:2px 0.375rem;color:var(--soft)">Private</span>
+              <span style="border-radius:0.25rem;border:1px solid rgb(34 48 77 / 0.8);background:var(--surface);padding:2px 0.375rem;color:var(--soft)">0 open ports</span>
+            </div>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ── Self-heal (the differentiator) ───────────────────────────── -->
+  <section id="self-heal" class="heal-band">
+    <div class="heal-blueprint blueprint" aria-hidden="true"></div>
+    <div class="wrap heal-grid">
+      <div>
+        <p class="ds-eyebrow amber">Self-healing</p>
+        <h2 class="h2" style="margin-top:1rem">When a deploy breaks, it fixes itself. Then it shows its work.</h2>
+        <p class="lead" style="margin-top:1.25rem;max-width:36rem">Most platforms hand you a red log and wish you luck. WatchTower reads the failure, finds the cause, writes the smallest patch that fixes it, and redeploys — in about the time it takes to read the log you didn’t have to.</p>
+
+        <ul style="margin-top:2.25rem;list-style:none;padding:0;display:flex;flex-direction:column;gap:1.25rem">
+          <li style="display:flex;gap:0.875rem"><span class="feat-icon"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="7" cy="7" r="4.5"/><path d="m11 11 3 3"/></svg></span><div><h3 class="h3" style="font-size:0.9rem">Diagnoses, doesn’t guess</h3><p class="muted" style="margin-top:0.25rem;font-size:0.84rem;max-width:32rem">It reads the build output and your code together. Everyday failures get an exact file, line and confidence level before anything runs.</p></div></li>
+          <li style="display:flex;gap:0.875rem"><span class="feat-icon"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 2.5 13.5 6l-7.5 7.5L2.5 14l0.5-3.5L10 2.5Z"/></svg></span><div><h3 class="h3" style="font-size:0.9rem">The smallest patch that works</h3><p class="muted" style="margin-top:0.25rem;font-size:0.84rem;max-width:32rem">One or two files, shown as a plain diff. No refactors, no dependency roulette, nothing you have to review for an hour.</p></div></li>
+          <li style="display:flex;gap:0.875rem"><span class="feat-icon"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 2h7l3 3v9H3V2Z"/><path d="M6 8l1.5 1.5L10.5 6"/></svg></span><div><h3 class="h3" style="font-size:0.9rem">Always shows its work</h3><p class="muted" style="margin-top:0.25rem;font-size:0.84rem;max-width:32rem">Every diagnosis, diff, command and result is saved to the deploy notebook — a Markdown report you can read, export or commit.</p></div></li>
+          <li style="display:flex;gap:0.875rem"><span class="feat-icon"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="6.5"/><path d="M8 5v3.5M8 11h.01"/></svg></span><div><h3 class="h3" style="font-size:0.9rem">Honest when it can’t</h3><p class="muted" style="margin-top:0.25rem;font-size:0.84rem;max-width:32rem">If confidence is low, it stops, explains what it found and leaves the decision to you. No guessing at your production.</p></div></li>
+        </ul>
+
+        <a href="./how-it-works/#pipeline" class="link-amber" style="margin-top:2rem;display:inline-flex;align-items:center;gap:0.375rem;font-size:0.875rem">See the whole loop, step by step <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+      </div>
+
+      <!-- Interactive self-heal card -->
+      <div class="heal-card" id="heal" style="width:100%">
+        <div class="heal-head">
+          <div style="display:flex;min-width:0;align-items:center;gap:0.75rem">
+            <span class="feat-icon" style="width:2.25rem;height:2.25rem;color:var(--soft)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 4a2 2 0 0 1 2-2h3l2 2h3a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4Z"/></svg></span>
+            <div style="min-width:0"><p style="font-size:0.875rem;font-weight:700">shop</p><p class="mono faint" style="font-size:0.66rem">deploy #482 · main @ 9f3c2a1</p></div>
+          </div>
+          <span id="heal-status" class="pill-ok" style="border-color:rgb(239 68 68 / 0.4);background:var(--brand-wash);color:var(--brand-ink)">
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M3 3l6 6M9 3l-6 6"/></svg>Build failed
+          </span>
+        </div>
+
+        <div style="padding:1rem">
+          <div class="mini" style="overflow-x:auto;background:var(--well)">
+            <p class="faint" style="white-space:nowrap">Build failed after 12.4s · exit code 1</p>
+            <p class="brand-ink" style="margin-top:0.5rem">TypeError: cookies() should be awaited before using its properties</p>
+            <p class="faint" style="margin-top:0.25rem;white-space:nowrap">&nbsp;&nbsp;at app/cart/page.tsx:42:23</p>
+            <p class="faint" style="white-space:nowrap">&nbsp;&nbsp;at async CartPage (app/cart/page.tsx:31:9)</p>
+          </div>
+
+          <!-- stage: failed (the diagnosis + patch) -->
+          <div id="heal-failed" style="margin-top:0.875rem;display:flex;flex-direction:column;gap:0.875rem">
+            <div style="border-radius:0.75rem;border:1px solid rgb(34 48 77 / 0.7);background:rgb(22 33 58 / 0.4);padding:0.875rem">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem">
+                <p style="display:flex;align-items:center;gap:0.375rem;font-size:0.75rem;font-weight:700"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" class="c-amber"><circle cx="6" cy="6" r="4"/><path d="m9.5 9.5 2 2"/></svg>Diagnosis</p>
+                <span class="tag-live">confidence · high</span>
+              </div>
+              <p class="muted" style="margin-top:0.5rem;font-size:0.78rem;line-height:1.55">Next.js 15 made <code style="font-size:0.72rem;color:var(--ink)">cookies()</code> asynchronous. Line 42 reads it synchronously, so the cart page throws while it prerenders. Await it there and the build should pass.</p>
+            </div>
+
+            <div style="overflow:hidden;border-radius:0.75rem;border:1px solid rgb(34 48 77 / 0.8);background:var(--well)">
+              <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgb(34 48 77 / 0.6);padding:0.5rem 0.875rem"><span class="mono faint" style="font-size:0.59rem;font-weight:700;text-transform:uppercase;letter-spacing:0.14em">Proposed patch · app/cart/page.tsx</span><span class="mono" style="font-size:0.59rem;font-weight:700"><span class="c-ok">+1</span> <span class="brand-ink">−1</span></span></div>
+              <div class="diff" style="padding:0.375rem 0">
+                <div class="ln rem"><span class="mk">-</span><span class="nn">42</span><span class="tx">  const session = cookies().get('session')</span></div>
+                <div class="ln add"><span class="mk">+</span><span class="nn">42</span><span class="tx">  const session = (await cookies()).get('session')</span></div>
+              </div>
+            </div>
+
+            <div style="display:flex;flex-wrap:wrap;gap:0.625rem">
+              <button type="button" id="heal-apply" class="btn btn-primary btn-sm"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 2.5 13.5 6l-7.5 7.5L2.5 14l0.5-3.5L10 2.5Z"/></svg>Apply fix &amp; redeploy</button>
+            </div>
+            <p class="faint" style="font-size:0.72rem;line-height:1.5">Nothing is pushed to GitHub unless you ask. You can undo this from the deploy notebook.</p>
+          </div>
+
+          <!-- stage: working/live (progress) -->
+          <div id="heal-progress" style="margin-top:0.875rem;display:none">
+            <p class="ds-eyebrow" style="letter-spacing:0.16em" id="heal-progress-label">Working</p>
+            <ul class="heal-steps" style="margin-top:0.75rem;list-style:none;padding:0;display:flex;flex-direction:column;gap:0.375rem">
+              <li data-step="1"><span class="step-mark" aria-hidden="true"></span><div><p style="font-size:0.78rem;font-weight:600;line-height:1.2">Patch applied</p><p class="mono faint" style="margin-top:2px;font-size:0.66rem">app/cart/page.tsx · 1 line added, 1 removed</p></div></li>
+              <li data-step="2"><span class="step-mark" aria-hidden="true"></span><div><p style="font-size:0.78rem;font-weight:600;line-height:1.2">Image rebuilt</p><p class="mono faint" style="margin-top:2px;font-size:0.66rem">next build · 13.8s</p></div></li>
+              <li data-step="3"><span class="step-mark" aria-hidden="true"></span><div><p style="font-size:0.78rem;font-weight:600;line-height:1.2">Health check passed</p><p class="mono faint" style="margin-top:2px;font-size:0.66rem">GET /cart → 200 in 0.3s</p></div></li>
+              <li data-step="4"><span class="step-mark" aria-hidden="true"></span><div><p style="font-size:0.78rem;font-weight:600;line-height:1.2">Traffic swapped</p><p class="mono faint" style="margin-top:2px;font-size:0.66rem">old build drained · 0 requests dropped</p></div></li>
+            </ul>
+            <button type="button" id="heal-reset" class="btn btn-secondary btn-sm" style="margin-top:0.875rem;display:none">Run it again</button>
+          </div>
         </div>
       </div>
-    </section>
-
-    <!-- ── Everything included ───────────────────────────────────── -->
-    <div class="wrap">
-      <section id="included">
-        <p class="kicker reveal">Batteries included</p>
-        <h2 class="headline reveal" style="--d:60ms;">Everything a small stack needs.</h2>
-        <p class="lede reveal" style="--d:120ms;">One app, one machine, the whole picture — no plugin shopping trip before your first deploy.</p>
-
-        <div class="grid">
-          <article class="card reveal">
-            <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg></span>
-            <h3>Managed databases</h3>
-            <p>Postgres, MySQL, MariaDB, Mongo, Redis — one click, auto-wired connection
-            strings, scheduled backups.</p>
-          </article>
-          <article class="card reveal" style="--d:60ms;">
-            <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
-            <h3>Private by default</h3>
-            <p>Reach your machine from anywhere over Tailscale. No port-forwarding,
-            no open ports, nothing public until you say so.</p>
-          </article>
-          <article class="card reveal" style="--d:90ms;">
-            <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7V5a1 1 0 0 1 1-1h5"/><path d="M20 7V5a1 1 0 0 0-1-1h-5"/><rect x="3" y="9" width="8" height="7" rx="1.5"/><rect x="13" y="9" width="8" height="7" rx="1.5"/><path d="M8 20h8"/></svg></span>
-            <h3>Off-host backups across your devices</h3>
-            <p>Every database backup auto-copies to another machine on your network
-            or a cloud folder — so your data survives a dead disk. Works across Mac,
-            Linux &amp; Windows.</p>
-          </article>
-          <article class="card reveal" style="--d:120ms;">
-            <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span>
-            <h3>App catalog &amp; templates</h3>
-            <p>Self-hostable apps and project templates, deployable in a click —
-            plus your own repos.</p>
-          </article>
-          <article class="card reveal" style="--d:180ms;">
-            <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg></span>
-            <h3>Container manager</h3>
-            <p>Rootless Podman containers and pods, start to logs, from the same UI.
-            No root Docker daemon on your machine.</p>
-          </article>
-          <article class="card reveal" style="--d:240ms;">
-            <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
-            <h3>Team, roles &amp; audit log</h3>
-            <p>GitHub sign-in, org roles, and an append-only record of who deployed
-            what, when — SOC 2-style evidence built in.</p>
-          </article>
-          <article class="card reveal" style="--d:300ms;">
-            <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="12" rx="3"/><circle cx="9" cy="13" r="1.2"/><circle cx="15" cy="13" r="1.2"/><path d="M12 7V4"/><circle cx="12" cy="3" r="1"/></svg></span>
-            <h3>AI operator — bring your own model</h3>
-            <p>Point it at Ollama, LM Studio, or any OpenAI-compatible endpoint.
-            It can only do what you can do — no privilege escalation.</p>
-          </article>
-          <article class="card reveal" style="--d:360ms;">
-            <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/><circle cx="7" cy="10" r="1.2"/><circle cx="12" cy="10" r="1.2"/><circle cx="17" cy="10" r="1.2"/></svg></span>
-            <h3>One console for every machine</h3>
-            <p>Pair your other WatchTower boxes over Tailscale and manage them from a
-            single pane — see each one's projects and containers, start/stop, and
-            trigger deploys remotely. Like a private vSphere for your own hardware.</p>
-          </article>
-        </div>
-      </section>
     </div>
+  </section>
 
-    <!-- ── Comparison ────────────────────────────────────────────── -->
+  <!-- ── Speed ────────────────────────────────────────────────────── -->
+  <section class="section">
     <div class="wrap">
-      <section id="compare">
-        <p class="kicker reveal">Why not the others?</p>
-        <h2 class="headline reveal" style="--d:60ms;">A fair comparison.</h2>
-        <p class="lede reveal" style="--d:120ms;">
-          WatchTower is younger than Coolify — it wins on self-healing and
-          rootless-on-your-own-PC, not on breadth.
-        </p>
+      <div class="max-2xl">
+        <p class="ds-eyebrow">Fast &amp; uninterrupted</p>
+        <h2 class="h2" style="margin-top:1rem">Up while you deploy. Up from the couch.</h2>
+        <p class="lead" style="margin-top:1rem">A CDN keeps static pages warm at the edge, a mesh gets people to your machines by the shortest path, and deploys swap traffic only after the new build proves it’s healthy.</p>
+      </div>
+      <div class="grid-3" style="margin-top:3rem">
+        <article class="card card-hover card-pad">
+          <h3 class="h3" style="display:flex;align-items:center;gap:0.625rem;font-size:1rem"><span class="step-icon" style="width:2rem;height:2rem"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 11a3 3 0 0 1 .5-6 4 4 0 0 1 7.5 1.5 2.5 2.5 0 0 1-.5 4.9H4Z"/></svg></span>An edge cache in front</h3>
+          <p class="muted" style="margin-top:0.75rem;font-size:0.84rem">One toggle puts a global CDN in front of a public site. Static pages keep serving from the edge — so a sleeping laptop doesn’t mean a dead site.</p>
+          <div class="mini" style="margin-top:1.5rem">
+            <div style="display:flex;height:3.5rem;align-items:flex-end;gap:2px" aria-hidden="true" id="cdn-bars"></div>
+            <p class="mono faint" style="margin-top:0.75rem;font-size:0.625rem">24 hours · <span class="c-ok">97%</span> served from cache · 1 origin fetch</p>
+          </div>
+        </article>
+        <article class="card card-hover card-pad">
+          <h3 class="h3" style="display:flex;align-items:center;gap:0.625rem;font-size:1rem"><span class="step-icon" style="width:2rem;height:2rem"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="3" cy="8" r="2"/><circle cx="13" cy="4" r="2"/><circle cx="13" cy="12" r="2"/><path d="M5 8h3l3-4M8 8l3 4"/></svg></span>A mesh, not a tunnel</h3>
+          <p class="muted" style="margin-top:0.75rem;font-size:0.84rem">Tailscale connects your devices directly with WireGuard — encrypted end to end, no router ports open. Remote works the same as the couch.</p>
+          <div class="mini" style="margin-top:1.5rem">
+            <div style="display:flex;align-items:center;gap:0.5rem">
+              <span style="border-radius:var(--radius-chip);border:1px solid rgb(34 48 77 / 0.8);background:var(--surface);padding:0.375rem 0.625rem;font-size:0.625rem;color:var(--ink)">laptop</span>
+              <span style="position:relative;height:1px;flex:1;border-top:1px dashed rgb(52 211 153 / 0.6)"><span style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);white-space:nowrap;border-radius:9999px;background:var(--well);padding:0 0.375rem;font-size:0.56rem;color:var(--ok)">direct · 14 ms</span></span>
+              <span style="border-radius:var(--radius-chip);border:1px solid rgb(34 48 77 / 0.8);background:var(--surface);padding:0.375rem 0.625rem;font-size:0.625rem;color:var(--ink)">studio-mac</span>
+            </div>
+            <p class="mono faint" style="margin-top:0.75rem;font-size:0.625rem">WireGuard, end to end · falls back to a relay when NAT says no</p>
+          </div>
+        </article>
+        <article class="card card-hover card-pad">
+          <h3 class="h3" style="display:flex;align-items:center;gap:0.625rem;font-size:1rem"><span class="step-icon" style="width:2rem;height:2rem"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M13 3v3h-3M3 13v-3h3"/><path d="M13 6A5.5 5.5 0 0 0 3.5 5M3 10a5.5 5.5 0 0 0 9.5 1"/></svg></span>Deploys that never drop a request</h3>
+          <p class="muted" style="margin-top:0.75rem;font-size:0.84rem">New builds start in a fresh container, pass a health check, then take traffic. The old one retires after its last request drains.</p>
+          <div class="mini" style="margin-top:1.5rem">
+            <div style="display:flex;align-items:center;gap:0.625rem"><span class="mono faint" style="width:2.5rem;font-size:0.625rem">v481</span><span style="height:8px;flex:1;border-radius:9999px;background:rgb(159 176 204 / 0.25)"></span><span class="mono faint" style="width:3rem;text-align:right;font-size:0.59rem">drains</span></div>
+            <div style="margin-top:0.625rem;display:flex;align-items:center;gap:0.625rem"><span class="mono" style="width:2.5rem;font-size:0.625rem;color:var(--ink)">v482</span><span style="height:8px;flex:1;overflow:hidden;border-radius:9999px;background:rgb(52 211 153 / 0.25)"><span style="display:block;height:100%;width:78%;border-radius:9999px;background:rgb(52 211 153 / 0.75)"></span></span><span class="mono c-ok" style="width:3rem;text-align:right;font-size:0.59rem">live</span></div>
+            <p class="mono faint" style="margin-top:0.75rem;font-size:0.625rem">health ✓ → swap → 0 requests dropped</p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
 
-        <div class="compare-wrap reveal" style="--d:160ms;">
-          <table class="compare">
-            <thead>
-              <tr>
-                <th></th>
-                <th class="wt-col">WatchTower</th>
-                <th>Coolify</th>
-                <th>Dokploy</th>
-                <th>Umbrel / CasaOS</th>
-              </tr>
-            </thead>
+  <!-- ── Everything included (bento) ──────────────────────────────── -->
+  <section id="included" class="section section-top">
+    <div class="wrap">
+      <div class="max-2xl">
+        <p class="ds-eyebrow">Everything included</p>
+        <h2 class="h2" style="margin-top:1rem">A platform, not a pile of glue.</h2>
+        <p class="lead" style="margin-top:1rem">Databases, backups, secrets, logs, domains and private networking — installed together and built to work together.</p>
+      </div>
+      <div class="bento" style="margin-top:3rem">
+        <article class="card card-hover card-pad span-3">
+          <div style="display:flex;align-items:center;gap:0.75rem"><span class="step-icon"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><ellipse cx="8" cy="4" rx="5" ry="2"/><path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4"/></svg></span><h3 class="h3" style="font-size:1.0625rem">Databases that live next door</h3></div>
+          <p class="muted" style="margin-top:0.75rem;font-size:0.84rem">Spin up Postgres or SQLite in a click. It runs on a private network beside your site, never exposed to the internet, with nightly backups that are restore-tested every week.</p>
+          <div style="margin-top:1.5rem;display:flex;flex-direction:column;gap:0.5rem">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.5rem;border-radius:var(--radius-chip);border:1px solid rgb(34 48 77 / 0.7);background:var(--well);padding:0.625rem 0.875rem"><span class="mono" style="font-size:0.66rem;color:var(--ink)">shop-db</span><span class="mono faint" style="display:flex;gap:0.75rem;font-size:0.625rem"><span>postgres 17</span><span class="c-ok">✓ backed up 03:12</span></span></div>
+            <p class="mono faint" style="font-size:0.625rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">postgres://shop:••••••••@shop-db.internal:5432/shop</p>
+          </div>
+        </article>
+        <article class="card card-hover card-pad span-3">
+          <div style="display:flex;align-items:center;gap:0.75rem"><span class="step-icon"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="12" height="12" rx="1.5"/><path d="M8 5v4m0 0 2-2m-2 2L6 7M5 11h6"/></svg></span><h3 class="h3" style="font-size:1.0625rem">Backups you can actually restore</h3></div>
+          <p class="muted" style="margin-top:0.75rem;font-size:0.84rem">Encrypted before they leave the disk, kept 7 daily and 4 weekly, and restore-tested every Sunday. Send them to an external drive or any S3-compatible bucket.</p>
+          <div style="margin-top:1.5rem">
+            <div style="display:flex;align-items:flex-end;gap:0.375rem" aria-hidden="true" id="backup-days"></div>
+            <p class="mono faint" style="margin-top:0.625rem;font-size:0.625rem">last 7 nights · 3.4 GB · restore test passed Sunday</p>
+          </div>
+        </article>
+        <article class="card card-hover card-pad span-2">
+          <div style="display:flex;align-items:center;gap:0.75rem"><span class="step-icon"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="7" width="10" height="7" rx="1"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/></svg></span><h3 class="h3" style="font-size:1.0625rem">Private by default</h3></div>
+          <p class="muted" style="margin-top:0.75rem;font-size:0.84rem">Every site gets HTTPS on your tailnet. No port forwarding, no public IP, no certbot cron job. Share a site with a person, not the internet.</p>
+        </article>
+        <article class="card card-hover card-pad span-2">
+          <div style="display:flex;align-items:center;gap:0.75rem"><span class="step-icon"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="12" height="4" rx="1"/><rect x="2" y="9" width="12" height="4" rx="1"/><path d="M4.5 5h.01M4.5 11h.01"/></svg></span><h3 class="h3" style="font-size:1.0625rem">Rootless from the first byte</h3></div>
+          <p class="muted" style="margin-top:0.75rem;font-size:0.84rem">Each site runs in rootless Podman with its own user namespace. There is no root Docker daemon on your machine to escape from.</p>
+        </article>
+        <article class="card card-hover card-pad span-2">
+          <div style="display:flex;align-items:center;gap:0.75rem"><span class="step-icon"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="5" cy="5" r="3"/><path d="M7 7l6 6M11 11l1.5-1.5M9 9l1.5-1.5"/></svg></span><h3 class="h3" style="font-size:1.0625rem">Secrets stay sealed</h3></div>
+          <p class="muted" style="margin-top:0.75rem;font-size:0.84rem">Env vars are encrypted at rest with a key in your OS keychain, decrypted only into the container that needs them, and redacted from logs.</p>
+        </article>
+        <article class="card card-hover card-pad span-3">
+          <div style="display:flex;align-items:center;gap:0.75rem"><span class="step-icon"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><path d="M2 8h12M8 2c1.8 2 1.8 10 0 12M8 2c-1.8 2-1.8 10 0 12"/></svg></span><h3 class="h3" style="font-size:1.0625rem">Your domain, automatically secured</h3></div>
+          <p class="muted" style="margin-top:0.75rem;font-size:0.84rem">Point a domain you own at a site and WatchTower issues and renews the TLS certificate. Keep the private URL too — both work.</p>
+          <div style="margin-top:1.5rem;display:flex;align-items:center;justify-content:space-between;gap:0.5rem;border-radius:var(--radius-chip);border:1px solid rgb(34 48 77 / 0.7);background:var(--well);padding:0.625rem 0.875rem;font-family:var(--font-mono);font-size:0.66rem"><span style="color:var(--ink);overflow:hidden;text-overflow:ellipsis">shop.yourname.com</span><span class="c-ok" style="flex-shrink:0;display:flex;gap:0.25rem">✓ TLS auto-renews</span></div>
+        </article>
+        <article class="card card-hover card-pad span-3">
+          <div style="display:flex;align-items:center;gap:0.75rem"><span class="step-icon"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="12" height="8" rx="1"/><path d="M4.5 6l1.5 1.5L4.5 9M8 9h3.5"/></svg></span><h3 class="h3" style="font-size:1.0625rem">A window is optional</h3></div>
+          <p class="muted" style="margin-top:0.75rem;font-size:0.84rem">No desktop? Run the same engine as a user service on any box you can SSH into. The wt CLI and a local API cover everything the app does.</p>
+          <div style="margin-top:1.5rem;display:flex;align-items:center;justify-content:space-between;gap:0.5rem;border-radius:var(--radius-chip);border:1px solid rgb(34 48 77 / 0.7);background:var(--well);padding:0.625rem 0.875rem;font-family:var(--font-mono);font-size:0.66rem"><span class="muted"><span class="faint">$ </span><span style="color:var(--ink)">wt up --headless</span></span><span class="c-ok" style="flex-shrink:0;display:flex;align-items:center;gap:0.25rem"><span class="dot dot-ok"></span>serving</span></div>
+        </article>
+      </div>
+      <p class="faint" style="margin-top:2rem;font-size:0.8rem">More on the way, clearly marked: <a href="./features/" style="color:var(--soft);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px">preview deploys, env-var suggestions and point-in-time recovery</a>.</p>
+    </div>
+  </section>
+
+  <!-- ── Compare (teaser) ─────────────────────────────────────────── -->
+  <section id="compare" class="section section-top">
+    <div class="wrap">
+      <div style="display:flex;flex-direction:column;gap:1.5rem">
+        <div class="max-2xl">
+          <p class="ds-eyebrow">Compare</p>
+          <h2 class="h2" style="margin-top:1rem">A fair look at the alternatives.</h2>
+          <p class="lead" style="margin-top:1rem">Coolify, Dokploy and Umbrel are solid, free, self-hosted tools. Here’s where WatchTower is different — and where it isn’t the right pick.</p>
+        </div>
+        <div style="overflow-x:auto;border-radius:var(--radius-card);border:1px solid rgb(34 48 77 / 0.7)">
+          <table class="cmp">
+            <thead><tr><th>Capability</th><th>WatchTower</th><th>Coolify</th><th>Umbrel</th></tr></thead>
             <tbody>
-              <tr><td>Deploy from GitHub</td><td class="wt-cell">✅</td><td>✅</td><td>✅</td><td>partial</td></tr>
-              <tr><td>One-click managed databases</td><td class="wt-cell">✅</td><td>✅</td><td>✅</td><td>✅</td></tr>
-              <tr class="win"><td>Self-heals a failed deploy</td><td class="wt-cell">✅</td><td>❌</td><td>❌</td><td>❌</td></tr>
-              <tr><td>Built for your own PC (not a VPS)</td><td class="wt-cell">✅</td><td>VPS-first</td><td>VPS-first</td><td>✅</td></tr>
-              <tr><td>Rootless (no root Docker daemon)</td><td class="wt-cell">✅ Podman</td><td>❌ root Docker</td><td>❌</td><td>❌ Docker</td></tr>
-              <tr><td>Private by default (Tailscale)</td><td class="wt-cell">✅ built-in</td><td>add-on</td><td>add-on</td><td>add-on</td></tr>
-              <tr><td>Free edge CDN per site (one toggle)</td><td class="wt-cell">✅ Cloudflare</td><td>manual</td><td>manual</td><td>❌</td></tr>
-              <tr><td>Off-host backups across your devices</td><td class="wt-cell">✅ built-in</td><td>add-on</td><td>add-on</td><td>partial</td></tr>
-              <tr><td>Live multi-device mesh + failover</td><td class="wt-cell">✅ SWIM</td><td>❌</td><td>Swarm</td><td>❌</td></tr>
-              <tr><td>Bring-your-own local LLM (Ollama/LM&nbsp;Studio)</td><td class="wt-cell">✅</td><td>partial</td><td>❌</td><td>❌</td></tr>
-              <tr><td>No telemetry, ever</td><td class="wt-cell">✅</td><td>opt-out</td><td>opt-out</td><td>varies</td></tr>
-              <tr><td>Desktop app</td><td class="wt-cell">✅</td><td>❌</td><td>❌</td><td>❌</td></tr>
-              <tr class="win"><td>Control-plane footprint (idle)</td><td class="wt-cell">~35&nbsp;MB</td><td>~2&nbsp;GB</td><td>~2&nbsp;GB</td><td>full OS image</td></tr>
+              <tr><td>Deploy from GitHub</td><td class="yes">✓</td><td class="yes">✓</td><td class="no">—</td></tr>
+              <tr><td>Self-heals a failed deploy</td><td class="yes">✓</td><td class="no">—</td><td class="no">—</td></tr>
+              <tr><td>Private URL, zero open ports</td><td class="yes">✓ Tailscale</td><td class="no">manual</td><td class="yes">✓</td></tr>
+              <tr><td>Managed databases + backups</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">apps</td></tr>
+              <tr><td>Rootless containers by default</td><td class="yes">✓ Podman</td><td class="no">root Docker</td><td class="no">root Docker</td></tr>
+              <tr><td>Runs headless on a Pi</td><td class="yes">✓ arm64</td><td class="yes">✓</td><td class="yes">✓</td></tr>
             </tbody>
           </table>
-          <p class="footnote">Reflects public feature sets as of late 2026. WatchTower is younger than Coolify — its edge is self-healing, rootless operation on your own hardware, and a tiny footprint, not breadth or years of hardening.</p>
         </div>
-      </section>
-    </div>
-
-    <!-- ── Trust / security ──────────────────────────────────────── -->
-    <section class="heal" id="trust">
-      <div class="wrap">
-        <p class="kicker reveal">Don&rsquo;t take it on faith</p>
-        <h2 class="headline reveal" style="--d:60ms;">Built to be verified, not trusted.</h2>
-        <p class="lede reveal" style="--d:120ms;">
-          WatchTower runs unattended on your own machine and can fix things on its
-          own — so the burden of proof is on the software. Every claim here is
-          enforced by a test or a scan, and the whole codebase is public.
-        </p>
-
-        <div class="heal-grid">
-          <article class="heal-card reveal">
-            <h3>No telemetry, ever</h3>
-            <p>Fully self-hosted. Your code, data, and metrics never leave your
-            hardware &mdash; there is no phone-home of any kind.</p>
-          </article>
-          <article class="heal-card reveal" style="--d:70ms;">
-            <h3>The AI acts as you &mdash; no more</h3>
-            <p>Autonomy ships <em>off</em>. Fixes wait in your approval queue; the agent
-            has no privilege-escalation path, a read-only mode, and kill switches.</p>
-          </article>
-          <article class="heal-card reveal" style="--d:140ms;">
-            <h3>Prompt-injection safe by design</h3>
-            <p>The risky steps are deterministic &mdash; the LLM only <em>explains</em>, it
-            never executes. A poisoned log can&rsquo;t trick it into running a command.</p>
-          </article>
-          <article class="heal-card reveal" style="--d:210ms;">
-            <h3>Secrets encrypted, actions audited</h3>
-            <p>Tokens and keys are Fernet-encrypted, never logged. An append-only audit
-            log records who did what &mdash; update and delete are blocked (tested).</p>
-          </article>
-          <article class="heal-card reveal" style="--d:280ms;">
-            <h3>Hardened &amp; scanned every change</h3>
-            <p>SSRF, path-traversal, and shell-injection guards in code; Trivy + CodeQL
-            fail the build on a HIGH/CRITICAL vulnerability on every pull request.</p>
-          </article>
-          <article class="heal-card reveal" style="--d:350ms;">
-            <h3>Yours to leave with</h3>
-            <p>State lives in standard SQLite (or your Postgres). Built-in backup and
-            export &mdash; walk away any time with everything you brought.</p>
-          </article>
-        </div>
-        <p class="reveal" style="--d:400ms; margin-top: 22px;">
-          <a href="/WatchTower/features/#trust" style="color: var(--brand-yellow); font-weight: 600; text-decoration: none;">See the full security model &rarr;</a>
-        </p>
+        <a href="./compare/" class="btn btn-secondary btn-sm" style="align-self:flex-start">Full comparison <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
       </div>
-    </section>
-
-    <!-- ── Install (every way in) ─────────────────────────────────── -->
-    <div class="wrap">
-      <section id="install">
-        <p class="kicker reveal">Install</p>
-        <h2 class="headline reveal" style="--d:60ms;">Pick your way in.</h2>
-        <p class="lede reveal" style="--d:120ms;">
-          Desktop app or headless server, one command or a click — all free, all
-          on hardware you own. macOS, Linux &amp; Windows.
-        </p>
-
-        <div class="grid reveal" style="--d:160ms;">
-          <article class="card">
-            <h3>One command</h3>
-            <p>Detects your OS, grabs the right installer, opens it.</p>
-            <div class="step-visual" style="margin-top:14px;"><span class="dim">$</span> curl -fsSL https://sinhaankur.github.io/WatchTower/install.sh | sh</div>
-          </article>
-          <article class="card">
-            <h3>Homebrew (macOS)</h3>
-            <p>The Mac app, managed by brew.</p>
-            <div class="step-visual" style="margin-top:14px;"><span class="dim">$</span> brew install --cask sinhaankur/tap/watchtower</div>
-          </article>
-          <article class="card">
-            <h3>Python / headless</h3>
-            <p>Just the server — great for a mini-PC or VPS.</p>
-            <div class="step-visual" style="margin-top:14px;"><span class="dim">$</span> pip install watchtower-podman</div>
-          </article>
-          <article class="card">
-            <h3>Docker</h3>
-            <p>Running in one line; nothing installed on the host.</p>
-            <div class="step-visual" style="margin-top:14px;"><span class="dim">$</span> docker run -p 8000:8000 ghcr.io/sinhaankur/watchtower</div>
-          </article>
-          <article class="card">
-            <h3>Direct download</h3>
-            <p>Signed installers for every platform.</p>
-            <p style="margin-top:14px;"><a href="https://github.com/sinhaankur/WatchTower/releases/latest" target="_blank" rel="noopener" style="color:var(--accent); font-weight:700;">All downloads →</a></p>
-          </article>
-          <article class="card">
-            <h3>VS Code</h3>
-            <p>Deploy &amp; watch builds from your editor.</p>
-            <p style="margin-top:14px;"><a href="https://marketplace.visualstudio.com/items?itemName=sinhaankur.watchtower-podman" target="_blank" rel="noopener" style="color:var(--accent); font-weight:700;">Get the extension →</a></p>
-          </article>
-        </div>
-      </section>
     </div>
+  </section>
 
-    <!-- ── Pricing teaser ────────────────────────────────────────── -->
-    <div class="wrap">
-      <section id="pricing">
-        <p class="kicker reveal">Pricing</p>
-        <h2 class="headline reveal" style="--d:60ms;">The core is free. Forever.</h2>
-        <p class="lede reveal" style="--d:120ms;">Open-core under Apache-2.0 + ELv2. You never pay to deploy your own apps on your own hardware.</p>
-
-        <div class="pricing-band">
-          <article class="price-card free reveal">
-            <p class="tier">Free · forever</p>
-            <h3>$0</h3>
-            <p>Everything you need to run your own stack.</p>
-            <ul>
-              <li>Unlimited deploys from GitHub</li>
-              <li>Managed databases + scheduled backups</li>
-              <li>Self-healing deploys</li>
-              <li>Tailscale remote access &amp; app catalog</li>
-            </ul>
-          </article>
-          <article class="price-card reveal" style="--d:80ms;">
-            <p class="tier" style="color: var(--ink-dim);">Pro · for teams</p>
-            <h3>Free in beta</h3>
-            <p>Everything unlocked today — paid plans arrive with billing.</p>
-            <ul>
-              <li>Team roles &amp; per-environment permissions</li>
-              <li>SSO (SAML / OIDC)</li>
-              <li>Multi-region failover</li>
-              <li>Priority support</li>
-            </ul>
-            <p style="margin: 20px 0 0;"><a href="/WatchTower/pricing/" style="color: var(--accent); font-weight: 700;">Full pricing →</a></p>
-          </article>
+  <!-- ── Install (OS tabs) ────────────────────────────────────────── -->
+  <section id="install" class="section section-top">
+    <div class="wrap" style="display:grid;gap:2.5rem">
+      <div class="max-2xl">
+        <p class="ds-eyebrow">Install</p>
+        <h2 class="h2" style="margin-top:1rem">Running in about a minute.</h2>
+        <p class="lead" style="margin-top:1rem;max-width:30rem">Download the app, or run the headless daemon on any box you can SSH into. The installer sets up rootless Podman for you — no sudo, no system Docker.</p>
+        <div style="margin-top:1.5rem;display:flex;flex-wrap:wrap;gap:0.5rem">
+          <span class="chip plain">macOS 13+</span>
+          <span class="chip plain">Linux · x86_64 / arm64</span>
+          <span class="chip plain">Windows 11 or WSL2</span>
+          <span class="chip plain">2 GB RAM · 10 GB disk</span>
         </div>
-      </section>
-    </div>
+        <p class="muted" style="margin-top:1.5rem;display:flex;align-items:center;gap:0.5rem;font-size:0.8rem;font-weight:500"><span class="pill-ok" style="width:1rem;height:1rem;padding:0;justify-content:center;border-radius:9999px"><svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="3"><path d="M2.5 6.3 5 8.7l4.5-5.2"/></svg></span>No account. No email. No card.</p>
+      </div>
 
-    <!-- ── Final CTA ─────────────────────────────────────────────── -->
-    <div class="wrap">
-      <section class="cta-final">
-        <h2 class="reveal">Give your spare computers a job.</h2>
-        <p class="reveal" style="--d:60ms;">Download or <span class="mono">pip install watchtower-podman</span>, sign in with GitHub, deploy. Free and open source.<br/>Trying it? <a href="https://github.com/sinhaankur/WatchTower/discussions" style="color: var(--accent); font-weight: 600;">Tell us where it fights you</a> — every report shapes the roadmap.</p>
-        <div class="hero-actions reveal" style="--d:120ms;">
-          <a class="btn btn-primary btn-download js-download" href="https://github.com/sinhaankur/WatchTower/releases/latest" target="_blank" rel="noopener" aria-label="Download WatchTower">
-            <svg class="dl-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M5 21h14"/></svg>
-            <span class="dl-text"><span class="dl-label js-dl-label">Download</span><span class="dl-sub js-dl-sub">Free · macOS, Linux &amp; Windows</span></span>
-          </a>
-          <a class="btn btn-ghost" href="/WatchTower/how-it-works/">See how it works</a>
+      <div class="card" style="overflow:hidden">
+        <div class="tabs" role="tablist" style="padding:0.25rem 0.5rem 0">
+          <button class="tab" role="tab" aria-selected="true" aria-controls="t-mac" id="tab-mac">macOS</button>
+          <button class="tab" role="tab" aria-selected="false" aria-controls="t-linux" id="tab-linux">Linux</button>
+          <button class="tab" role="tab" aria-selected="false" aria-controls="t-pip" id="tab-pip">pip</button>
+          <button class="tab" role="tab" aria-selected="false" aria-controls="t-win" id="tab-win">Windows</button>
         </div>
-      </section>
+        <div style="padding:1.25rem">
+          <div class="tabpanel show" id="t-mac" role="tabpanel" aria-labelledby="tab-mac">
+            <div class="mini" style="line-height:2"><p class="faint"># download the signed .dmg, or via Homebrew</p><p style="color:var(--ink)">brew install --cask watchtower</p><p style="color:var(--ink)">open -a WatchTower</p></div>
+          </div>
+          <div class="tabpanel" id="t-linux" role="tabpanel" aria-labelledby="tab-linux">
+            <div class="mini" style="line-height:2"><p class="faint"># AppImage / .deb, or the headless daemon</p><p style="color:var(--ink)">curl -fsSL https://github.com/sinhaankur/WatchTower/releases/latest</p><p style="color:var(--ink)">wt up --headless</p></div>
+          </div>
+          <div class="tabpanel" id="t-pip" role="tabpanel" aria-labelledby="tab-pip">
+            <div class="mini" style="line-height:2"><p class="faint"># any box with Python 3.9+</p><p style="color:var(--ink)">pip install watchtower-cloud</p><p style="color:var(--ink)">watchtower up</p></div>
+          </div>
+          <div class="tabpanel" id="t-win" role="tabpanel" aria-labelledby="tab-win">
+            <div class="mini" style="line-height:2"><p class="faint"># Windows 11 installer, or WSL2</p><p style="color:var(--ink)">winget install WatchTower.WatchTower</p><p style="color:var(--ink)">wt up</p></div>
+          </div>
+          <a class="js-download btn btn-primary btn-md" href="https://github.com/sinhaankur/WatchTower/releases/latest" target="_blank" rel="noopener" style="margin-top:1rem"><span class="js-dl-label">Download WatchTower</span></a>
+        </div>
+      </div>
     </div>
+  </section>
+
+  <!-- ── Pricing ──────────────────────────────────────────────────── -->
+  <section id="pricing" class="section section-top">
+    <div class="wrap">
+      <div class="max-2xl center" style="margin-inline:auto">
+        <p class="ds-eyebrow center">Pricing</p>
+        <h2 class="h2" style="margin-top:1rem">Free. Not “free tier”. Free.</h2>
+        <p class="lead" style="margin-top:1rem">WatchTower is open source and runs on hardware you already own. There is no paid plan, because there is nothing to pay us for.</p>
+      </div>
+      <div class="cost" style="max-width:56rem;margin:3rem auto 0">
+        <div class="card card-pad"><p class="mono faint" style="font-size:0.625rem;font-weight:700;text-transform:uppercase;letter-spacing:0.16em">Hardware</p><p style="margin-top:0.5rem;font-size:1.375rem;font-weight:800;letter-spacing:-0.02em">$0</p><p class="muted" style="margin-top:0.375rem;font-size:0.8rem">Use the laptop you have. A 2019 machine is plenty.</p></div>
+        <div class="card card-pad"><p class="mono faint" style="font-size:0.625rem;font-weight:700;text-transform:uppercase;letter-spacing:0.16em">Electricity</p><p style="margin-top:0.5rem;font-size:1.375rem;font-weight:800;letter-spacing:-0.02em">~$1.50/mo</p><p class="muted" style="margin-top:0.375rem;font-size:0.8rem">A mini PC idling at 6 W, on average grid prices.</p></div>
+        <div class="card card-pad"><p class="mono faint" style="font-size:0.625rem;font-weight:700;text-transform:uppercase;letter-spacing:0.16em">Domain</p><p style="margin-top:0.5rem;font-size:1.375rem;font-weight:800;letter-spacing:-0.02em">Optional</p><p class="muted" style="margin-top:0.375rem;font-size:0.8rem">Bring one you own, or keep the free tailnet URL.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Trust / security ─────────────────────────────────────────── -->
+  <section id="security" class="section section-top">
+    <div class="wrap" style="display:grid;align-items:center;gap:3rem">
+      <style>@media(min-width:1024px){#security .wrap{grid-template-columns:1fr 1.05fr;gap:4rem}}</style>
+      <div>
+        <p class="ds-eyebrow">Trust &amp; security</p>
+        <h2 class="h2" style="margin-top:1rem">Don’t trust us. Verify.</h2>
+        <p class="lead" style="margin-top:1rem;max-width:36rem">WatchTower runs on your machine and talks to no one you didn’t configure. Everything below is checkable from a terminal.</p>
+        <ul style="margin-top:2.25rem;list-style:none;padding:0;display:flex;flex-direction:column;gap:1.25rem">
+          <li style="display:flex;gap:0.875rem"><span class="feat-icon" style="color:var(--soft)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 1.5 13 3.5v4c0 3.3-2.2 5.8-5 6.9-2.8-1.1-5-3.6-5-6.9v-4L8 1.5Z"/><path d="M5.8 8 7.3 9.5 10.3 6"/></svg></span><div><h3 class="h3" style="font-size:0.9rem">No telemetry, ever</h3><p class="muted" style="margin-top:0.25rem;font-size:0.84rem;max-width:32rem">No analytics, no crash reports, no update pings unless you ask. Run <code style="font-size:0.76rem;color:var(--ink)">wt audit --net</code>: it lists outbound connections and stays empty.</p></div></li>
+          <li style="display:flex;gap:0.875rem"><span class="feat-icon" style="color:var(--soft)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="3" width="12" height="4" rx="1"/><rect x="2" y="9" width="12" height="4" rx="1"/></svg></span><div><h3 class="h3" style="font-size:0.9rem">Rootless by default</h3><p class="muted" style="margin-top:0.25rem;font-size:0.84rem;max-width:32rem">Every site runs in rootless Podman under its own user namespace. There is no root Docker daemon on your machine to escape from.</p></div></li>
+          <li style="display:flex;gap:0.875rem"><span class="feat-icon" style="color:var(--soft)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="5" cy="5" r="3"/><path d="M7 7l6 6M11 11l1.5-1.5"/></svg></span><div><h3 class="h3" style="font-size:0.9rem">Secrets encrypted at rest</h3><p class="muted" style="margin-top:0.25rem;font-size:0.84rem;max-width:32rem">Sealed with a key that lives in your OS keychain. Decrypted only into the container that needs it, for the length of the deploy.</p></div></li>
+          <li style="display:flex;gap:0.875rem"><span class="feat-icon" style="color:var(--soft)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 2h7l3 3v9H3V2Z"/><path d="M6 8l1.5 1.5L10.5 6"/></svg></span><div><h3 class="h3" style="font-size:0.9rem">Signed releases, public builds</h3><p class="muted" style="margin-top:0.25rem;font-size:0.84rem;max-width:32rem">Open source. Releases are signed with cosign, ship with an SBOM, and container images are scanned in CI.</p></div></li>
+        </ul>
+        <a href="./features/#security" class="link-amber" style="margin-top:2rem;display:inline-flex;align-items:center;gap:0.375rem;font-size:0.875rem">Read the full security model <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+      </div>
+      <div class="term" role="img" aria-label="Terminal: wt audit --net reports zero outbound connections and localhost-only sockets; wt verify confirms a valid signature and zero high findings; wt doctor reports rootless Podman and tested backups.">
+        <div class="term-bar"><span class="mock-dots"><i></i><i></i><i></i></span><span class="mono faint" style="margin-left:0.5rem;font-size:0.66rem">verify.sh — your machine</span></div>
+        <div class="term-body" aria-hidden="true">
+          <p style="white-space:nowrap"><span class="faint">$ </span><span style="color:var(--ink)">wt audit --net</span></p>
+          <p class="term-ok"><span class="c-ok">✓</span><span class="lbl">outbound connections</span><span style="color:var(--ink)">0</span></p>
+          <p class="term-ok"><span class="c-ok">✓</span><span class="lbl">listening sockets</span><span style="color:var(--ink)">3 · localhost only</span></p>
+          <p class="term-ok"><span class="c-ok">✓</span><span class="lbl">telemetry endpoints</span><span style="color:var(--ink)">0</span></p>
+          <p class="term-ok"><span class="c-ok">✓</span><span class="lbl">open router ports</span><span style="color:var(--ink)">0</span></p>
+          <p style="margin-top:0.875rem;white-space:nowrap"><span class="faint">$ </span><span style="color:var(--ink)">wt verify --release v2.2.3</span></p>
+          <p class="term-ok"><span class="c-ok">✓</span><span class="lbl">cosign signature</span><span style="color:var(--ink)">sinhaankur/WatchTower</span></p>
+          <p class="term-ok"><span class="c-ok">✓</span><span class="lbl">sbom</span><span style="color:var(--ink)">spdx 2.3 · 214 packages</span></p>
+          <p class="term-ok"><span class="c-ok">✓</span><span class="lbl">image scan</span><span style="color:var(--ink)">0 high · 0 critical</span></p>
+          <p style="margin-top:0.875rem;white-space:nowrap"><span class="faint">$ </span><span style="color:var(--ink)">wt doctor</span></p>
+          <p class="term-ok"><span class="c-ok">✓</span><span class="lbl">rootless podman</span><span style="color:var(--ink)">5.4.1 · uid 501</span></p>
+          <p class="term-ok"><span class="c-ok">✓</span><span class="lbl">backups</span><span style="color:var(--ink)">03:12 · restore tested</span></p>
+        </div>
+        <div style="border-top:1px solid rgb(34 48 77 / 0.6);padding:0.75rem 1rem" class="mono faint"><span style="font-size:0.625rem">Every line runs locally. Paste it into a terminal and check.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Your fleet, anywhere (globe) ─────────────────────────────── -->
+  <section id="fleet" class="section section-top">
+    <div class="wrap" style="display:grid;align-items:center;gap:3rem">
+      <style>@media(min-width:1024px){#fleet .wrap{grid-template-columns:1fr 1fr;gap:4rem}}</style>
+      <div>
+        <p class="ds-eyebrow amber">One console</p>
+        <h2 class="h2" style="margin-top:1rem">Every machine you own, on one map.</h2>
+        <p class="lead" style="margin-top:1rem;max-width:34rem">A laptop at home, a mini PC at the office, a Pi at your parents’ place — WatchTower joins them into one private fleet over Tailscale and manages them from a single console. Drag the globe; flatten it to a map.</p>
+        <div class="globe-toggle"><button type="button" id="wt-globe-toggle" class="btn btn-secondary btn-sm">Flatten to map</button></div>
+      </div>
+      <div class="globe-wrap"><div id="wt-globe" aria-hidden="true"></div></div>
+    </div>
+  </section>
+
+  <!-- ── CTA band ─────────────────────────────────────────────────── -->
+  <section class="cta-band">
+    <div class="wrap center" style="padding-block:6rem">
+      <h2 class="h2">Your cloud. Your computer. $0 a month.</h2>
+      <p class="lead" style="margin:1rem auto 0;max-width:38rem">Download WatchTower, point it at a repo, and have a self-healing private site running before your coffee’s cold.</p>
+      <div class="hero-cta" style="justify-content:center;margin-top:2rem">
+        <a class="js-download btn btn-primary btn-lg" href="https://github.com/sinhaankur/WatchTower/releases/latest" target="_blank" rel="noopener"><span class="js-dl-label">Download for free</span></a>
+        <a class="btn btn-secondary btn-lg" href="https://github.com/sinhaankur/WatchTower" target="_blank" rel="noopener">View on GitHub</a>
+      </div>
+    </div>
+  </section>
+
   </main>
 
-  <!-- ── Footer ──────────────────────────────────────────────────── -->
-  <footer>
+  <!-- ── Footer ───────────────────────────────────────────────────── -->
+  <footer class="ds-footer">
+    <div class="wrap ds-footer-grid">
+      <div>
+        <div class="ds-brand brand-row">
+          <span class="mark" style="width:30px;height:30px"><span class="mark-badge" style="font-size:14px">Wt</span></span>
+          <span class="ds-wordmark">WatchTower</span>
+        </div>
+        <p class="ds-footer-blurb" style="margin-top:1rem">Self-hosted Vercel on a computer you already own. When a deploy breaks, it fixes itself.</p>
+        <p class="ds-fine" style="margin-top:1.25rem">Open source · Apache-2.0</p>
+      </div>
+      <nav class="ds-footer-col" aria-label="Product"><h2>Product</h2><ul><li><a href="./features/">Features</a></li><li><a href="./how-it-works/">How it works</a></li><li><a href="./compare/">Compare</a></li><li><a href="./pricing/">Pricing</a></li></ul></nav>
+      <nav class="ds-footer-col" aria-label="Resources"><h2>Resources</h2><ul><li><a href="./viewer.html">Documentation</a></li><li><a href="./blog/">Blog</a></li><li><a href="#install">Install</a></li><li><a href="#security">Security</a></li></ul></nav>
+      <nav class="ds-footer-col" aria-label="Community"><h2>Community</h2><ul><li><a href="https://github.com/sinhaankur/WatchTower" target="_blank" rel="noopener">GitHub</a></li><li><a href="https://github.com/sinhaankur/WatchTower/discussions" target="_blank" rel="noopener">Discussions</a></li><li><a href="https://github.com/sinhaankur/WatchTower/issues" target="_blank" rel="noopener">Issues</a></li><li><a href="https://github.com/sinhaankur/WatchTower/blob/main/LICENSE" target="_blank" rel="noopener">License</a></li></ul></nav>
+    </div>
     <div class="wrap">
-      <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 30px;">
-        <svg class="wt-mark wt-mark-sm" viewBox="0 0 64 64" role="img" aria-label="Wt logo">
-          <rect x="4" y="4" width="56" height="56" rx="12" fill="#fde68a" stroke="#0f172a" stroke-width="4"/>
-          <text x="32" y="42" text-anchor="middle" font-family="'DM Sans', system-ui, sans-serif" font-size="26" font-weight="800" fill="#b91c1c">Wt</text>
-        </svg>
-        <strong style="color: var(--ink); letter-spacing: -0.01em;">WatchTower</strong>
-      </div>
-      <div class="foot-grid">
-        <div class="foot-col">
-          <h4>Product</h4>
-          <a href="/WatchTower/features/">Features</a>
-          <a href="/WatchTower/how-it-works/">How it works</a>
-          <a href="/WatchTower/pricing/">Pricing</a>
-          <a href="/WatchTower/blog/">Blog</a>
-          <a href="https://github.com/sinhaankur/WatchTower/releases" target="_blank" rel="noopener">Releases</a>
-        </div>
-        <div class="foot-col">
-          <h4>Guides</h4>
-          <a href="./viewer.html?doc=vercel_alternative">WatchTower vs Vercel</a>
-          <a href="./viewer.html?doc=mesh">Mesh networking</a>
-          <a href="./viewer.html?doc=ha">High availability</a>
-        </div>
-        <div class="foot-col">
-          <h4>Community</h4>
-          <a href="https://github.com/sinhaankur/WatchTower" target="_blank" rel="noopener">GitHub</a>
-          <a href="https://github.com/sinhaankur/WatchTower/discussions" target="_blank" rel="noopener">Give feedback</a>
-          <a href="https://github.com/sinhaankur/WatchTower/issues" target="_blank" rel="noopener">Report an issue</a>
-          <a href="https://github.com/sponsors/sinhaankur" target="_blank" rel="noopener">♥ Sponsor</a>
-        </div>
-      </div>
-      <div class="foot-legal">
-        <span>© 2026 The WatchTower Authors</span>
-        <span>Apache-2.0 + ELv2 (open core)</span>
-        <span>Self-healing self-hosting.</span>
+      <div class="ds-footer-base">
+        <p class="faint" style="font-size:0.75rem">© 2026 WatchTower · Ankur Sinha. Free forever.</p>
+        <p class="ds-fine">No telemetry · No cookies · No trackers</p>
       </div>
     </div>
   </footer>
 
   <script>
-    // Scroll-reveal: elements fade/slide in once, staggered via --d.
-    // prefers-reduced-motion users get everything visible immediately (CSS).
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('in');
-          io.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
-    document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
-
-    // Scroll parallax: elements with [data-parallax="<speed>"] drift as you
-    // scroll, at a fraction of scroll distance. Small speeds (0.05–0.2) read as
-    // depth without motion sickness. Fully disabled for reduced-motion users.
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!reduceMotion) {
-      const layers = Array.from(document.querySelectorAll('[data-parallax]')).map((el) => ({
-        el,
-        speed: parseFloat(el.getAttribute('data-parallax')) || 0.1,
-      }));
-      if (layers.length) {
-        let ticking = false;
-        const apply = () => {
-          const y = window.scrollY || window.pageYOffset;
-          for (const l of layers) {
-            l.el.style.transform = 'translate3d(0,' + (y * l.speed).toFixed(1) + 'px,0)';
-          }
-          ticking = false;
-        };
-        const onScroll = () => {
-          if (!ticking) { window.requestAnimationFrame(apply); ticking = true; }
-        };
-        window.addEventListener('scroll', onScroll, { passive: true });
-        apply();
+    // Mobile nav drawer
+    (function () {
+      var burger = document.getElementById('nav-burger');
+      var drawer = document.getElementById('nav-drawer');
+      if (burger && drawer) {
+        burger.addEventListener('click', function () {
+          var open = drawer.classList.toggle('open');
+          burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+        drawer.querySelectorAll('a').forEach(function (a) {
+          a.addEventListener('click', function () { drawer.classList.remove('open'); burger.setAttribute('aria-expanded', 'false'); });
+        });
       }
-    }
+    })();
 
-    // Copy the pip install command. Falls back gracefully if the Clipboard
-    // API is unavailable (older browsers / non-secure context).
-    const pipCopy = document.getElementById('pip-copy');
-    if (pipCopy) {
-      pipCopy.addEventListener('click', async () => {
-        const cmd = document.getElementById('pip-cmd')?.textContent || '';
+    // Install tabs
+    (function () {
+      var tabs = document.querySelectorAll('.tab');
+      tabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          tabs.forEach(function (t) { t.setAttribute('aria-selected', 'false'); });
+          document.querySelectorAll('.tabpanel').forEach(function (p) { p.classList.remove('show'); });
+          tab.setAttribute('aria-selected', 'true');
+          document.getElementById(tab.getAttribute('aria-controls')).classList.add('show');
+        });
+      });
+    })();
+
+    // Build the little CDN bar chart + backup-day ticks (decorative)
+    (function () {
+      var bars = [62,70,58,76,72,80,68,74,64,78,70,66,82,74,52,71,79,75,68,73,77,71,69,74];
+      var host = document.getElementById('cdn-bars');
+      if (host) bars.forEach(function (h, i) {
+        var s = document.createElement('span');
+        s.style.cssText = 'flex:1;border-radius:2px;height:' + h + '%;background:' + (i === 14 ? 'rgb(252 211 77 / 0.8)' : 'rgb(52 211 153 / 0.45)');
+        host.appendChild(s);
+      });
+      var days = ['M','T','W','T','F','S','S'];
+      var dh = document.getElementById('backup-days');
+      if (dh) days.forEach(function (d) {
+        var c = document.createElement('div');
+        c.style.cssText = 'flex:1;display:flex;flex-direction:column;align-items:center;gap:0.375rem;border-radius:var(--radius-chip);border:1px solid rgb(34 48 77 / 0.7);background:var(--well);padding:0.5rem 0';
+        c.innerHTML = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#34d399" stroke-width="3"><path d="M2.5 6.3 5 8.7l4.5-5.2"/></svg><span class="mono faint" style="font-size:0.53rem">' + d + '</span>';
+        dh.appendChild(c);
+      });
+    })();
+
+    // Self-heal demo (ported from SelfHealDeployCard): Apply fix → animate stages
+    (function () {
+      var apply = document.getElementById('heal-apply');
+      var reset = document.getElementById('heal-reset');
+      var failed = document.getElementById('heal-failed');
+      var progress = document.getElementById('heal-progress');
+      var status = document.getElementById('heal-status');
+      var label = document.getElementById('heal-progress-label');
+      if (!apply) return;
+      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var timers = [];
+      function setStatus(kind, text) {
+        var map = {
+          fail: ['rgb(239 68 68 / 0.4)', 'var(--brand-wash)', 'var(--brand-ink)'],
+          fix:  ['rgb(252 211 77 / 0.4)', 'var(--amber-wash)', 'var(--amber)'],
+          live: ['rgb(52 211 153 / 0.4)', 'var(--ok-wash)', 'var(--ok)']
+        }[kind];
+        status.style.borderColor = map[0]; status.style.background = map[1]; status.style.color = map[2];
+        status.textContent = text;
+      }
+      function mark(n, state) {
+        var li = progress.querySelector('[data-step="' + n + '"]');
+        if (!li) return;
+        li.classList.remove('done', 'active');
+        if (state) li.classList.add(state);
+        var m = li.querySelector('.step-mark');
+        if (state === 'done') m.innerHTML = '<svg width="14" height="14" viewBox="0 0 12 12" fill="none" stroke="#34d399" stroke-width="3"><path d="M2.5 6.3 5 8.7l4.5-5.2"/></svg>';
+        else if (state === 'active') m.innerHTML = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#fcd34d" stroke-width="2.6" class="spin"><path d="M8 2a6 6 0 1 1-6 6"/></svg>';
+        else m.innerHTML = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#7183a3" stroke-width="2.2"><circle cx="8" cy="8" r="6"/></svg>';
+      }
+      function toProgress() {
+        failed.style.display = 'none'; progress.style.display = 'block';
+        [1,2,3,4].forEach(function (n) { mark(n, null); });
+      }
+      apply.addEventListener('click', function () {
+        timers.forEach(clearTimeout); timers = [];
+        toProgress();
+        if (reduce) {
+          [1,2,3,4].forEach(function (n) { mark(n, 'done'); });
+          label.textContent = 'Result'; setStatus('live', '✓ Live'); reset.style.display = 'inline-flex';
+          return;
+        }
+        setStatus('fix', 'Fixing…'); label.textContent = 'Working';
+        mark(1, 'done'); mark(2, 'active');
+        timers.push(setTimeout(function () { mark(2, 'done'); mark(3, 'active'); }, 1400));
+        timers.push(setTimeout(function () { mark(3, 'done'); mark(4, 'active'); }, 2600));
+        timers.push(setTimeout(function () {
+          mark(4, 'done'); label.textContent = 'Result'; setStatus('live', '✓ Live');
+          reset.style.display = 'inline-flex';
+        }, 3800));
+      });
+      if (reset) reset.addEventListener('click', function () {
+        timers.forEach(clearTimeout); timers = [];
+        progress.style.display = 'none'; failed.style.display = 'flex';
+        reset.style.display = 'none'; setStatus('fail', 'Build failed');
+      });
+    })();
+
+    // Copy the install command.
+    (function () {
+      var pipCopy = document.getElementById('pip-copy');
+      if (!pipCopy) return;
+      pipCopy.addEventListener('click', async function () {
+        var cmd = document.getElementById('pip-cmd').textContent || '';
         try {
           await navigator.clipboard.writeText(cmd);
-          pipCopy.textContent = 'copied ✓';
-          pipCopy.classList.add('copied');
-          setTimeout(() => {
-            pipCopy.textContent = 'copy';
-            pipCopy.classList.remove('copied');
-          }, 1800);
-        } catch {
-          // Clipboard blocked — select the text so the user can copy manually.
-          const range = document.createRange();
-          range.selectNodeContents(document.getElementById('pip-cmd'));
-          const sel = window.getSelection();
-          sel.removeAllRanges();
-          sel.addRange(range);
+          pipCopy.textContent = 'copied ✓'; pipCopy.classList.add('copied');
+          setTimeout(function () { pipCopy.textContent = 'copy'; pipCopy.classList.remove('copied'); }, 1800);
+        } catch (e) {
+          var range = document.createRange(); range.selectNodeContents(document.getElementById('pip-cmd'));
+          var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
         }
       });
-    }
-
+    })();
   </script>
-  <!-- Device-specific download: OS/arch detect → resolve the exact installer →
-       start the file download. Shared across every page. -->
+
+  <!-- Device-specific download: OS/arch detect → resolve the exact installer. -->
   <script src="./_assets/download.js" defer></script>
-  <!-- Globe → map hero visual (progressive: the page is fine without it). -->
+  <!-- Globe → map fleet visual (progressive: the page is fine without it). -->
   <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js" defer></script>
   <script src="./_assets/globe.js" defer></script>

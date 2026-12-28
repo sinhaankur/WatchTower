@@ -16,116 +16,128 @@
   <meta property="og:description" content="Deploy, self-heal, databases, backups, a free edge CDN, a multi-device mesh, your own local LLM, private access — on hardware you own, for $0/month.">
   <meta property="og:url" content="https://sinhaankur.github.io/WatchTower/features/">
   <meta property="og:image" content="https://sinhaankur.github.io/WatchTower/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="en_US">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Features — everything WatchTower does">
   <meta name="twitter:image" content="https://sinhaankur.github.io/WatchTower/og-image.png">
+
+  <link rel="icon" type="image/x-icon" href="../favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
   <link rel="icon" type="image/svg+xml" href="../wt-logo.svg">
+  <link rel="apple-touch-icon" sizes="152x152" href="../apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800;9..40,900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 
+  <!-- Shared design system (ported from the v0 redesign) -->
+  <link rel="stylesheet" href="../_assets/site.css">
+
   <style>
-    /* Dark, premium/technical — matches the main landing's design language. */
-    :root {
-      --bg: #0b1120;
-      --bg-soft: #111a2e;
-      --ink: #f1f5f9;
-      --ink-dim: #9fb0cc;
-      --muted: #7183a3;
-      --line: #22304d;
-      --accent: #ef4444;
-      --brand-yellow: #fcd34d;
-      --ok: #34d399;
-      --radius: 16px;
-      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    html { scroll-padding-top: 84px; }
+
+    .page-hero { position: relative; overflow: hidden; padding: 4.5rem 0 3.5rem; border-bottom: 1px solid rgb(34 48 77 / 0.5); }
+    @media (min-width: 768px) { .page-hero { padding: 6rem 0 4.5rem; } }
+    .page-hero-grid {
+      position: absolute; inset-inline: 0; top: 0; height: 420px;
+      -webkit-mask-image: radial-gradient(ellipse 75% 70% at 50% 0%, #000 20%, transparent 78%);
+      mask-image: radial-gradient(ellipse 75% 70% at 50% 0%, #000 20%, transparent 78%);
     }
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; scroll-padding-top: 80px; }
-    body {
-      margin: 0;
-      background:
-        radial-gradient(1100px 560px at 86% -8%, rgba(252, 211, 77, 0.10), transparent 60%),
-        radial-gradient(820px 480px at -8% 10%, rgba(239, 68, 68, 0.10), transparent 58%),
-        var(--bg);
-      color: var(--ink);
-      font-family: "DM Sans", system-ui, -apple-system, sans-serif;
-      font-size: 17px; line-height: 1.6; -webkit-font-smoothing: antialiased;
+    .page-hero-inner { position: relative; max-width: 48rem; }
+
+    /* jump links */
+    .jump { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.75rem; }
+    .jump a {
+      border-radius: 9999px; border: 1px solid rgb(34 48 77 / 0.8); background: rgb(17 26 46 / 0.6);
+      padding: 0.3rem 0.8rem; font-family: var(--font-mono); font-size: 0.68rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.1em; color: var(--soft); text-decoration: none;
+      transition: color 150ms, border-color 150ms, transform 150ms var(--ease-soft);
     }
-    a { color: inherit; }
-    code { font-family: "Space Mono", ui-monospace, Menlo, monospace; font-size: 0.86em; color: var(--brand-yellow); }
-    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+    .jump a:hover { color: var(--amber); border-color: rgb(252 211 77 / 0.4); transform: translateY(-1px); }
 
-    /* Nav */
-    .site-nav {
-      position: sticky; top: 0; z-index: 50;
-      display: flex; align-items: center; gap: 20px;
-      padding: 14px 24px; max-width: 1080px; margin: 0 auto;
-      background: rgba(11, 17, 32, 0.82); backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--line);
+    /* feature groups */
+    .group { padding-top: 4rem; }
+    .group-head { max-width: 44rem; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 1.25rem; margin-top: 1.75rem; }
+    .fcard { display: flex; flex-direction: column; }
+    .fcard .ic {
+      display: inline-flex; width: 2.25rem; height: 2.25rem; align-items: center; justify-content: center;
+      border-radius: var(--radius-chip); border: 1px solid rgb(34 48 77 / 0.8); background: var(--lift);
+      color: var(--amber); font-size: 1.05rem; margin-bottom: 1rem;
     }
-    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 800; margin-right: auto; }
-    .brand-mark svg { width: 28px; height: 28px; display: block; }
-    .nav-link { text-decoration: none; font-size: 0.92rem; font-weight: 500; color: var(--ink-dim); padding: 7px 12px; border-radius: 8px; transition: color 150ms, background 150ms; }
-    .nav-link:hover { color: var(--ink); background: var(--bg-soft); }
-    .nav-cta { background: var(--accent); color: #fff; }
-    .nav-cta:hover { background: #dc2626; color: #fff; }
+    .fcard p { font-size: 0.9375rem; line-height: 1.6; color: var(--soft); margin-top: 0.5rem; }
+    .fcard .tags { margin-top: 1rem; }
 
-    /* Hero */
-    .hero { padding: 90px 0 40px; }
-    .eyebrow { font-family: "Space Mono", monospace; font-size: 0.76rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--brand-yellow); margin: 0 0 14px; }
-    .hero h1 { font-size: clamp(2.3rem, 5.4vw, 3.6rem); font-weight: 900; letter-spacing: -0.035em; line-height: 1.04; margin: 0 0 16px; max-width: 18ch; }
-    .hero p { font-size: 1.14rem; color: var(--ink-dim); max-width: 60ch; margin: 0; }
-
-    /* Jump links */
-    .jump { display: flex; flex-wrap: wrap; gap: 8px; margin: 28px 0 0; }
-    .jump a { font-size: 0.85rem; font-weight: 600; color: var(--ink-dim); text-decoration: none; padding: 6px 13px; border: 1px solid var(--line); border-radius: 999px; transition: all 150ms var(--ease-out); }
-    .jump a:hover { color: var(--ink); border-color: var(--brand-yellow); transform: translateY(-1px); }
-
-    /* Feature groups */
-    .group { padding: 56px 0 8px; }
-    .group > h2 { font-size: 1.7rem; font-weight: 800; letter-spacing: -0.02em; margin: 0 0 6px; }
-    .group > p.lede { color: var(--muted); margin: 0 0 26px; max-width: 64ch; }
-    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
-    .card { background: var(--bg-soft); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px 26px; transition: border-color 200ms var(--ease-out), transform 200ms var(--ease-out); }
-    .card:hover { border-color: rgba(252, 211, 77, 0.3); transform: translateY(-2px); }
-    .card .ic { display: inline-flex; width: 38px; height: 38px; align-items: center; justify-content: center; border-radius: 10px; background: rgba(252, 211, 77, 0.1); color: var(--brand-yellow); margin: 0 0 14px; }
-    .card h3 { font-size: 1.1rem; font-weight: 700; margin: 0 0 7px; }
-    .card p { font-size: 0.95rem; color: var(--ink-dim); margin: 0; }
-    .tag { display: inline-block; margin-top: 12px; padding: 2px 9px; border-radius: 999px; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase; }
-    .tag.live { color: var(--ok); background: rgba(52, 211, 153, 0.12); border: 1px solid rgba(52, 211, 153, 0.25); }
-    .tag.soon { color: var(--brand-yellow); background: rgba(252, 211, 77, 0.08); border: 1px solid rgba(252, 211, 77, 0.22); }
-
-    /* CTA band */
-    .cta-band { margin: 80px 0 90px; text-align: center; padding: 56px 24px; background: var(--bg-soft); border: 1px solid var(--line); border-radius: 24px; }
-    .cta-band h2 { font-size: 1.9rem; font-weight: 800; letter-spacing: -0.02em; margin: 0 0 10px; }
-    .cta-band p { color: var(--ink-dim); margin: 0 0 24px; }
-    .btn { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; font-weight: 700; padding: 12px 26px; border-radius: 999px; background: var(--accent); color: #fff; transition: transform 150ms var(--ease-out), background 150ms; }
-    .btn:hover { background: #dc2626; transform: translateY(-1px); }
-
-    footer { border-top: 1px solid var(--line); padding: 32px 0; color: var(--muted); font-size: 0.86rem; text-align: center; }
-    footer a { color: var(--ink-dim); text-decoration: none; }
-    footer a:hover { color: var(--ink); }
-
-    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } html { scroll-behavior: auto; } }
+    .cta-band { border-top: 1px solid rgb(34 48 77 / 0.5); background: var(--abyss); }
   </style>
 </head>
 <body>
-  <nav class="site-nav" aria-label="Site sections">
-    <a class="brand" href="../">
-      <span class="brand-mark"><svg viewBox="0 0 64 64" role="img" aria-label="Wt logo"><rect x="4" y="4" width="56" height="56" rx="12" fill="#fcd34d" stroke="#0b1120" stroke-width="4"/><text x="32" y="42" text-anchor="middle" font-family="'DM Sans', system-ui, sans-serif" font-size="26" font-weight="800" fill="#ef4444">Wt</text></svg></span>
-      WatchTower
-    </a>
-    <a class="nav-link" href="../">Home</a>
-    <a class="nav-link" href="../how-it-works/">How it works</a>
-    <a class="nav-link" href="../compare/">Compare</a>
-    <a class="nav-link nav-cta" href="https://github.com/sinhaankur/WatchTower/releases/latest">Download</a>
-  </nav>
 
-  <main>
-    <section class="hero">
-      <div class="wrap">
-        <p class="eyebrow">Everything it does</p>
-        <h1>One small app. A whole personal cloud.</h1>
-        <p>WatchTower bundles the parts you&rsquo;d otherwise wire together by hand — deploy, databases, backups, a CDN, private networking, even a local AI — and runs them on hardware you already own, for $0/month. Here&rsquo;s the full list.</p>
+  <a href="#main" class="skip-link">Skip to content</a>
+
+  <!-- ── Nav (shared) ──────────────────────────────────────────────── -->
+  <header class="ds-nav">
+    <div class="ds-nav-inner">
+      <a href="/WatchTower/" class="ds-brand brand-row" aria-label="WatchTower home">
+        <span class="mark" style="width:30px;height:30px">
+          <span class="mark-beacon"></span>
+          <span class="mark-badge" style="font-size:14px">Wt<span class="mark-sheen"></span></span>
+        </span>
+        <span class="ds-wordmark">WatchTower</span>
+        <span class="ds-ver">v2.2.3</span>
+      </a>
+      <nav class="ds-links" aria-label="Primary">
+        <a class="ds-link active" href="../features/" aria-current="page">Features</a>
+        <a class="ds-link" href="../how-it-works/">How it works</a>
+        <a class="ds-link" href="../compare/">Compare</a>
+        <a class="ds-link" href="../pricing/">Pricing</a>
+        <a class="ds-link" href="../viewer.html">Docs</a>
+        <a class="ds-link" href="../blog/">Blog</a>
+      </nav>
+      <div class="ds-nav-actions">
+        <a class="ds-nav-demo" href="https://github.com/sinhaankur/WatchTower" target="_blank" rel="noopener">
+          <span class="blip"></span> Star on GitHub
+        </a>
+        <a class="js-download btn btn-primary btn-sm" href="https://github.com/sinhaankur/WatchTower/releases/latest" target="_blank" rel="noopener" aria-label="Download WatchTower">
+          <span class="js-dl-label">Download</span>
+        </a>
+      </div>
+      <div class="ds-mobile-actions">
+        <a class="js-download btn btn-primary btn-sm" href="https://github.com/sinhaankur/WatchTower/releases/latest" target="_blank" rel="noopener">
+          <span class="js-dl-label">Download</span>
+        </a>
+        <button type="button" class="ds-burger" id="nav-burger" aria-expanded="false" aria-controls="nav-drawer" aria-label="Open menu">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 4h12M2 8h12M2 12h12"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="ds-drawer" id="nav-drawer">
+      <nav class="ds-drawer-inner" aria-label="Mobile">
+        <a href="../features/">Features <span>›</span></a>
+        <a href="../how-it-works/">How it works <span>›</span></a>
+        <a href="../compare/">Compare <span>›</span></a>
+        <a href="../pricing/">Pricing <span>›</span></a>
+        <a href="../viewer.html">Docs <span>›</span></a>
+        <a href="../blog/">Blog <span>›</span></a>
+        <a href="https://github.com/sinhaankur/WatchTower" target="_blank" rel="noopener">GitHub <span>›</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+
+    <!-- ── Hero ───────────────────────────────────────────────────── -->
+    <section class="page-hero">
+      <div class="page-hero-grid blueprint" aria-hidden="true"></div>
+      <div class="wrap page-hero-inner">
+        <div class="ds-eyebrow amber">Everything it does</div>
+        <h1 class="h1" style="margin-top:1.25rem">One small app. A whole personal cloud.</h1>
+        <p class="lead" style="margin-top:1.25rem; max-width:44rem">
+          WatchTower bundles the parts you'd otherwise wire together by hand — deploy, databases,
+          backups, a CDN, private networking, even a local AI — and runs them on hardware you already
+          own, for $0/month. Here's the full list.
+        </p>
         <nav class="jump" aria-label="Jump to a section">
           <a href="#deploy">Deploy</a>
           <a href="#heal">Self-healing</a>
@@ -139,112 +151,174 @@
     </section>
 
     <!-- Deploy -->
-    <section class="group" id="deploy">
+    <section class="section group" id="deploy" style="scroll-margin-top:5rem; padding-bottom:0">
       <div class="wrap">
-        <h2>Deploy from GitHub</h2>
-        <p class="lede">Point it at a repo; it builds and runs the result on your machine. No config files to write.</p>
+        <div class="group-head">
+          <div class="ds-eyebrow">01 — Deploy</div>
+          <h2 class="h2" style="margin-top:0.875rem">Deploy from GitHub</h2>
+          <p class="lead" style="margin-top:0.875rem">Point it at a repo; it builds and runs the result on your machine. No config files to write.</p>
+        </div>
         <div class="cards">
-          <article class="card"><span class="ic" aria-hidden>↗</span><h3>Push-to-deploy</h3><p>GitHub webhooks trigger a build on every push. Static sites, SSR/Node apps, or Docker containers — all from one flow.<span class="tag live">Live</span></p></article>
-          <article class="card"><span class="ic" aria-hidden>⧉</span><h3>PR previews &amp; rollbacks</h3><p>Preview deploys for pull requests, one-click rollback to any previous build, and full build logs when you want the detail.<span class="tag live">Live</span></p></article>
-          <article class="card"><span class="ic" aria-hidden>⌁</span><h3>Deploy to this PC or remote nodes</h3><p>Run on the machine in front of you, or ship over SSH to any other box you own — all managed from one console.<span class="tag live">Live</span></p></article>
+          <article class="card card-hover card-pad fcard"><span class="ic" aria-hidden="true">↗</span><h3 class="h3">Push-to-deploy</h3><p>GitHub webhooks trigger a build on every push. Static sites, SSR/Node apps, or Docker containers — all from one flow.</p><div class="tags"><span class="tag-live">Live</span></div></article>
+          <article class="card card-hover card-pad fcard"><span class="ic" aria-hidden="true">⧉</span><h3 class="h3">PR previews &amp; rollbacks</h3><p>Preview deploys for pull requests, one-click rollback to any previous build, and full build logs when you want the detail.</p><div class="tags"><span class="tag-live">Live</span></div></article>
+          <article class="card card-hover card-pad fcard"><span class="ic" aria-hidden="true">⌁</span><h3 class="h3">Deploy to this PC or remote nodes</h3><p>Run on the machine in front of you, or ship over SSH to any other box you own — all managed from one console.</p><div class="tags"><span class="tag-live">Live</span></div></article>
         </div>
       </div>
     </section>
 
     <!-- Self-healing -->
-    <section class="group" id="heal">
+    <section class="section group" id="heal" style="scroll-margin-top:5rem; padding-block:0">
       <div class="wrap">
-        <h2>Self-healing deployments</h2>
-        <p class="lede">The headline differentiator: when a deploy breaks, WatchTower diagnoses it and — if you allow — fixes it, on its own.</p>
+        <div class="group-head">
+          <div class="ds-eyebrow amber">02 — Self-healing</div>
+          <h2 class="h2" style="margin-top:0.875rem">Self-healing deployments</h2>
+          <p class="lead" style="margin-top:0.875rem">The headline differentiator: when a deploy breaks, WatchTower diagnoses it and — if you allow — fixes it, on its own.</p>
+        </div>
         <div class="cards">
-          <article class="card"><span class="ic" aria-hidden>◎</span><h3>Diagnoses the cause</h3><p>Port conflicts, registry flakes, out-of-memory, missing env vars, build errors — failures are classified in plain English, down to the file and line.<span class="tag live">Live</span></p></article>
-          <article class="card"><span class="ic" aria-hidden>✓</span><h3>Fixes &amp; retries — with guardrails</h3><p>With autonomy on, safe fixes are applied and the deploy retried. A thrash guardrail stops it from retrying recklessly.<span class="tag live">Live</span></p></article>
-          <article class="card"><span class="ic" aria-hidden>⏻</span><h3>Asks when it shouldn&rsquo;t guess</h3><p>Anything it can&rsquo;t safely auto-fix waits in your approval queue with an AI root-cause analysis attached. Autonomy ships <em>off</em>.<span class="tag live">Live</span></p></article>
+          <article class="card card-hover card-pad fcard"><span class="ic" aria-hidden="true">◎</span><h3 class="h3">Diagnoses the cause</h3><p>Port conflicts, registry flakes, out-of-memory, missing env vars, build errors — failures are classified in plain English, down to the file and line.</p><div class="tags"><span class="tag-live">Live</span></div></article>
+          <article class="card card-hover card-pad fcard"><span class="ic" aria-hidden="true">✓</span><h3 class="h3">Fixes &amp; retries — with guardrails</h3><p>With autonomy on, safe fixes are applied and the deploy retried. A thrash guardrail stops it from retrying recklessly.</p><div class="tags"><span class="tag-live">Live</span></div></article>
+          <article class="card card-hover card-pad fcard"><span class="ic" aria-hidden="true">⏻</span><h3 class="h3">Asks when it shouldn't guess</h3><p>Anything it can't safely auto-fix waits in your approval queue with an AI root-cause analysis attached. Autonomy ships <em>off</em>.</p><div class="tags"><span class="tag-live">Live</span></div></article>
         </div>
       </div>
     </section>
 
     <!-- Data -->
-    <section class="group" id="data">
+    <section class="section group" id="data" style="scroll-margin-top:5rem; padding-block:0">
       <div class="wrap">
-        <h2>Databases &amp; backups</h2>
-        <p class="lede">One click for a database, auto-wired to your app — and your data survives a dead disk.</p>
+        <div class="group-head">
+          <div class="ds-eyebrow">03 — Data</div>
+          <h2 class="h2" style="margin-top:0.875rem">Databases &amp; backups</h2>
+          <p class="lead" style="margin-top:0.875rem">One click for a database, auto-wired to your app — and your data survives a dead disk.</p>
+        </div>
         <div class="cards">
-          <article class="card"><span class="ic" aria-hidden>⛁</span><h3>Managed databases</h3><p>Postgres, MySQL, MariaDB, Mongo, or Redis as rootless Podman pods. The connection string is auto-wired into your app; adopt an existing DB too.<span class="tag live">Live</span></p></article>
-          <article class="card"><span class="ic" aria-hidden>⇄</span><h3>Off-host backups</h3><p>Every backup auto-copies to another device on your network (over Tailscale) or a cloud/NAS folder — so your data survives a dead disk. macOS, Linux &amp; Windows.<span class="tag live">Live</span></p></article>
-          <article class="card"><span class="ic" aria-hidden>⏱</span><h3>Scheduled &amp; restorable</h3><p>Cron-scheduled backups, point-in-time restore, and replication — managed from the dashboard, not a pile of shell scripts.<span class="tag live">Live</span></p></article>
+          <article class="card card-hover card-pad fcard"><span class="ic" aria-hidden="true">⛁</span><h3 class="h3">Managed databases</h3><p>Postgres, MySQL, MariaDB, Mongo, or Redis as rootless Podman pods. The connection string is auto-wired into your app; adopt an existing DB too.</p><div class="tags"><span class="tag-live">Live</span></div></article>
+          <article class="card card-hover card-pad fcard"><span class="ic" aria-hidden="true">⇄</span><h3 class="h3">Off-host backups</h3><p>Every backup auto-copies to another device on your network (over Tailscale) or a cloud/NAS folder — so your data survives a dead disk. macOS, Linux &amp; Windows.</p><div class="tags"><span class="tag-live">Live</span></div></article>
+          <article class="card card-hover card-pad fcard"><span class="ic" aria-hidden="true">⏱</span><h3 class="h3">Scheduled &amp; restorable</h3><p>Cron-scheduled backups, point-in-time restore, and replication — managed from the dashboard, not a pile of shell scripts.</p><div class="tags"><span class="tag-live">Live</span></div></article>
         </div>
       </div>
     </section>
 
     <!-- Fast serving -->
-    <section class="group" id="serve">
+    <section class="section group" id="serve" style="scroll-margin-top:5rem; padding-block:0">
       <div class="wrap">
-        <h2>Fast, uninterrupted serving</h2>
-        <p class="lede">Make a home box behave like a real cloud — close to every visitor, and still serving while it updates.</p>
+        <div class="group-head">
+          <div class="ds-eyebrow">04 — Serving</div>
+          <h2 class="h2" style="margin-top:0.875rem">Fast, uninterrupted serving</h2>
+          <p class="lead" style="margin-top:0.875rem">Make a home box behave like a real cloud — close to every visitor, and still serving while it updates.</p>
+        </div>
         <div class="cards">
-          <article class="card"><span class="ic" aria-hidden>◈</span><h3>Free edge CDN</h3><p>One toggle puts a Cloudflare edge in front: your uplink serves each asset once, the edge serves it to the world. Every deploy auto-purges the edge, so a fix is live immediately.<span class="tag live">Live</span></p></article>
-          <article class="card"><span class="ic" aria-hidden>⛨</span><h3>Private by default</h3><p>Reach your server from anywhere over your own Tailscale tailnet — nothing is public until you say so. Go public via Cloudflare when you&rsquo;re ready.<span class="tag live">Live</span></p></article>
-          <article class="card"><span class="ic" aria-hidden>⇅</span><h3>Zero-downtime deploys</h3><p>Blue-green cutover: the new version is started and health-checked before the old one steps aside, so not a single request drops.<span class="tag soon">On the way</span></p></article>
+          <article class="card card-hover card-pad fcard"><span class="ic" aria-hidden="true">◈</span><h3 class="h3">Free edge CDN</h3><p>One toggle puts a Cloudflare edge in front: your uplink serves each asset once, the edge serves it to the world. Every deploy auto-purges the edge, so a fix is live immediately.</p><div class="tags"><span class="tag-live">Live</span></div></article>
+          <article class="card card-hover card-pad fcard"><span class="ic" aria-hidden="true">⛨</span><h3 class="h3">Private by default</h3><p>Reach your server from anywhere over your own Tailscale tailnet — nothing is public until you say so. Go public via Cloudflare when you're ready.</p><div class="tags"><span class="tag-live">Live</span></div></article>
+          <article class="card card-hover card-pad fcard"><span class="ic" aria-hidden="true">⇅</span><h3 class="h3">Zero-downtime deploys</h3><p>Blue-green cutover: the new version is started and health-checked before the old one steps aside, so not a single request drops.</p><div class="tags"><span class="tag-soon">On the way</span></div></article>
         </div>
       </div>
     </section>
 
     <!-- Fleet -->
-    <section class="group" id="fleet">
+    <section class="section group" id="fleet" style="scroll-margin-top:5rem; padding-block:0">
       <div class="wrap">
-        <h2>Your fleet of machines</h2>
-        <p class="lede">Give every spare computer a job, and manage them all from one pane.</p>
+        <div class="group-head">
+          <div class="ds-eyebrow">05 — Fleet</div>
+          <h2 class="h2" style="margin-top:0.875rem">Your fleet of machines</h2>
+          <p class="lead" style="margin-top:0.875rem">Give every spare computer a job, and manage them all from one pane.</p>
+        </div>
         <div class="cards">
-          <article class="card"><span class="ic" aria-hidden>◇</span><h3>Live multi-device mesh</h3><p>Your boxes form a SWIM-gossip mesh over the tailnet — each knows who&rsquo;s up in real time, and a standby self-promotes if the primary drops.<span class="tag live">Live</span></p></article>
-          <article class="card"><span class="ic" aria-hidden>▦</span><h3>One console for every machine</h3><p>See each node&rsquo;s projects and containers, start/stop, and trigger deploys remotely — like a private vSphere for your own hardware.<span class="tag live">Live</span></p></article>
-          <article class="card"><span class="ic" aria-hidden>⬡</span><h3>Container manager</h3><p>Full rootless Podman container/pod management UI, plus the classic health-aware image auto-updater. No root Docker daemon.<span class="tag live">Live</span></p></article>
+          <article class="card card-hover card-pad fcard"><span class="ic" aria-hidden="true">◇</span><h3 class="h3">Live multi-device mesh</h3><p>Your boxes form a SWIM-gossip mesh over the tailnet — each knows who's up in real time, and a standby self-promotes if the primary drops.</p><div class="tags"><span class="tag-live">Live</span></div></article>
+          <article class="card card-hover card-pad fcard"><span class="ic" aria-hidden="true">▦</span><h3 class="h3">One console for every machine</h3><p>See each node's projects and containers, start/stop, and trigger deploys remotely — like a private vSphere for your own hardware.</p><div class="tags"><span class="tag-live">Live</span></div></article>
+          <article class="card card-hover card-pad fcard"><span class="ic" aria-hidden="true">⬡</span><h3 class="h3">Container manager</h3><p>Full rootless Podman container/pod management UI, plus the classic health-aware image auto-updater. No root Docker daemon.</p><div class="tags"><span class="tag-live">Live</span></div></article>
         </div>
       </div>
     </section>
 
     <!-- AI -->
-    <section class="group" id="ai">
+    <section class="section group" id="ai" style="scroll-margin-top:5rem; padding-block:0">
       <div class="wrap">
-        <h2>AI, on your terms</h2>
-        <p class="lede">Smart where it helps — and it never sends your data to a provider you didn&rsquo;t choose.</p>
+        <div class="group-head">
+          <div class="ds-eyebrow amber">06 — AI</div>
+          <h2 class="h2" style="margin-top:0.875rem">AI, on your terms</h2>
+          <p class="lead" style="margin-top:0.875rem">Smart where it helps — and it never sends your data to a provider you didn't choose.</p>
+        </div>
         <div class="cards">
-          <article class="card"><span class="ic" aria-hidden>⌘</span><h3>Bring your own local LLM</h3><p>Point it at Ollama, LM Studio, or any OpenAI-compatible endpoint — fully local if you like. No cloud account required; nothing leaves your network.<span class="tag live">Live</span></p></article>
-          <article class="card"><span class="ic" aria-hidden>◉</span><h3>Root-cause analysis</h3><p>For failures the deterministic classifier can&rsquo;t place, the LLM writes a plain-English root cause — it explains, it doesn&rsquo;t execute.<span class="tag live">Live</span></p></article>
-          <article class="card"><span class="ic" aria-hidden>⚑</span><h3>The agent acts as you — no more</h3><p>Every agent action runs under your identity and permissions. No privilege escalation; a read-only mode blocks destructive operations entirely.<span class="tag live">Live</span></p></article>
+          <article class="card card-hover card-pad fcard"><span class="ic" aria-hidden="true">⌘</span><h3 class="h3">Bring your own local LLM</h3><p>Point it at Ollama, LM Studio, or any OpenAI-compatible endpoint — fully local if you like. No cloud account required; nothing leaves your network.</p><div class="tags"><span class="tag-live">Live</span></div></article>
+          <article class="card card-hover card-pad fcard"><span class="ic" aria-hidden="true">◉</span><h3 class="h3">Root-cause analysis</h3><p>For failures the deterministic classifier can't place, the LLM writes a plain-English root cause — it explains, it doesn't execute.</p><div class="tags"><span class="tag-live">Live</span></div></article>
+          <article class="card card-hover card-pad fcard"><span class="ic" aria-hidden="true">⚑</span><h3 class="h3">The agent acts as you — no more</h3><p>Every agent action runs under your identity and permissions. No privilege escalation; a read-only mode blocks destructive operations entirely.</p><div class="tags"><span class="tag-live">Live</span></div></article>
         </div>
       </div>
     </section>
 
     <!-- Trust -->
-    <section class="group" id="trust">
+    <section class="section group" id="trust" style="scroll-margin-top:5rem; padding-block:0">
       <div class="wrap">
-        <h2>Security &amp; trust — built to be verified</h2>
-        <p class="lede">Don&rsquo;t take it on faith. The burden of proof is on the software: claims are enforced by tests and scans, and the whole codebase is public.</p>
+        <div class="group-head">
+          <div class="ds-eyebrow">07 — Trust</div>
+          <h2 class="h2" style="margin-top:0.875rem">Security &amp; trust — built to be verified</h2>
+          <p class="lead" style="margin-top:0.875rem">Don't take it on faith. The burden of proof is on the software: claims are enforced by tests and scans, and the whole codebase is public.</p>
+        </div>
         <div class="cards">
-          <article class="card"><span class="ic" aria-hidden>⊘</span><h3>No telemetry, ever</h3><p>Fully self-hosted. Your code, data, and metrics never leave your hardware — there is no phone-home of any kind.<span class="tag live">Live</span></p></article>
-          <article class="card"><span class="ic" aria-hidden>🔒</span><h3>Secrets encrypted at rest</h3><p>GitHub tokens, SSH keys, and LLM keys are Fernet-encrypted — never plaintext, never echoed by the API, never written to logs.<span class="tag live">Live</span></p></article>
-          <article class="card"><span class="ic" aria-hidden>▤</span><h3>Append-only audit log</h3><p>Every mutating action records who, when, from which IP, and request ID. Update and delete are blocked — enforced in tests.<span class="tag live">Live</span></p></article>
-          <article class="card"><span class="ic" aria-hidden>⛬</span><h3>Hardened by design</h3><p>SSRF guards (private/loopback/metadata blocked), path-traversal guards, no shell for container commands, strict name validation.<span class="tag live">Live</span></p></article>
-          <article class="card"><span class="ic" aria-hidden>⎙</span><h3>Scanned on every change</h3><p>Trivy (filesystem + container) and CodeQL gate every pull request and fail the build on a HIGH/CRITICAL vulnerability.<span class="tag live">Live</span></p></article>
-          <article class="card"><span class="ic" aria-hidden>⎇</span><h3>Yours to leave with</h3><p>State lives in standard SQLite (or your Postgres) under <code>~/.watchtower/</code>. Built-in backup &amp; export — walk away any time with everything.<span class="tag live">Live</span></p></article>
+          <article class="card card-hover card-pad fcard"><span class="ic" aria-hidden="true">⊘</span><h3 class="h3">No telemetry, ever</h3><p>Fully self-hosted. Your code, data, and metrics never leave your hardware — there is no phone-home of any kind.</p><div class="tags"><span class="tag-live">Live</span></div></article>
+          <article class="card card-hover card-pad fcard"><span class="ic" aria-hidden="true">🔒</span><h3 class="h3">Secrets encrypted at rest</h3><p>GitHub tokens, SSH keys, and LLM keys are Fernet-encrypted — never plaintext, never echoed by the API, never written to logs.</p><div class="tags"><span class="tag-live">Live</span></div></article>
+          <article class="card card-hover card-pad fcard"><span class="ic" aria-hidden="true">▤</span><h3 class="h3">Append-only audit log</h3><p>Every mutating action records who, when, from which IP, and request ID. Update and delete are blocked — enforced in tests.</p><div class="tags"><span class="tag-live">Live</span></div></article>
+          <article class="card card-hover card-pad fcard"><span class="ic" aria-hidden="true">⛬</span><h3 class="h3">Hardened by design</h3><p>SSRF guards (private/loopback/metadata blocked), path-traversal guards, no shell for container commands, strict name validation.</p><div class="tags"><span class="tag-live">Live</span></div></article>
+          <article class="card card-hover card-pad fcard"><span class="ic" aria-hidden="true">⎙</span><h3 class="h3">Scanned on every change</h3><p>Trivy (filesystem + container) and CodeQL gate every pull request and fail the build on a HIGH/CRITICAL vulnerability.</p><div class="tags"><span class="tag-live">Live</span></div></article>
+          <article class="card card-hover card-pad fcard"><span class="ic" aria-hidden="true">⎇</span><h3 class="h3">Yours to leave with</h3><p>State lives in standard SQLite (or your Postgres) under <code>~/.watchtower/</code>. Built-in backup &amp; export — walk away any time with everything.</p><div class="tags"><span class="tag-live">Live</span></div></article>
         </div>
       </div>
     </section>
 
-    <div class="wrap">
-      <section class="cta-band">
-        <h2>Give your spare computers a job.</h2>
-        <p>Free, open source, on hardware you already own. macOS, Linux &amp; Windows.</p>
-        <a class="btn" href="https://github.com/sinhaankur/WatchTower/releases/latest">Download WatchTower</a>
-      </section>
-    </div>
+    <!-- ── CTA band ───────────────────────────────────────────────── -->
+    <section class="cta-band section" style="margin-top:5rem">
+      <div class="wrap center">
+        <h2 class="h2">Give your spare computers a job.</h2>
+        <p class="lead" style="margin-top:1rem; margin-inline:auto; max-width:38rem">Free, open source, on hardware you already own. macOS, Linux &amp; Windows.</p>
+        <div style="margin-top:2rem; display:flex; flex-wrap:wrap; gap:0.75rem; justify-content:center">
+          <a class="js-download btn btn-primary btn-lg" href="https://github.com/sinhaankur/WatchTower/releases/latest" target="_blank" rel="noopener" aria-label="Download WatchTower">
+            <span class="js-dl-label">Download</span>
+          </a>
+          <a class="btn btn-secondary btn-lg" href="../how-it-works/">See how it works</a>
+        </div>
+      </div>
+    </section>
+
   </main>
 
-  <footer>
+  <!-- ── Footer (shared) ──────────────────────────────────────────── -->
+  <footer class="ds-footer">
+    <div class="wrap ds-footer-grid">
+      <div>
+        <div class="ds-brand brand-row">
+          <span class="mark" style="width:30px;height:30px"><span class="mark-badge" style="font-size:14px">Wt</span></span>
+          <span class="ds-wordmark">WatchTower</span>
+        </div>
+        <p class="ds-footer-blurb" style="margin-top:1rem">Self-hosted Vercel on a computer you already own. When a deploy breaks, it fixes itself.</p>
+        <p class="ds-fine" style="margin-top:1.25rem">Open source · Apache-2.0</p>
+      </div>
+      <nav class="ds-footer-col" aria-label="Product"><h2>Product</h2><ul><li><a href="../features/">Features</a></li><li><a href="../how-it-works/">How it works</a></li><li><a href="../compare/">Compare</a></li><li><a href="../pricing/">Pricing</a></li></ul></nav>
+      <nav class="ds-footer-col" aria-label="Resources"><h2>Resources</h2><ul><li><a href="../viewer.html">Documentation</a></li><li><a href="../blog/">Blog</a></li><li><a href="../#install">Install</a></li><li><a href="../#security">Security</a></li></ul></nav>
+      <nav class="ds-footer-col" aria-label="Community"><h2>Community</h2><ul><li><a href="https://github.com/sinhaankur/WatchTower" target="_blank" rel="noopener">GitHub</a></li><li><a href="https://github.com/sinhaankur/WatchTower/discussions" target="_blank" rel="noopener">Discussions</a></li><li><a href="https://github.com/sinhaankur/WatchTower/issues" target="_blank" rel="noopener">Issues</a></li><li><a href="https://github.com/sinhaankur/WatchTower/blob/main/LICENSE" target="_blank" rel="noopener">License</a></li></ul></nav>
+    </div>
     <div class="wrap">
-      <a href="../">WatchTower</a> · <a href="../how-it-works/">How it works</a> · <a href="../compare/">Compare</a> · <a href="https://github.com/sinhaankur/WatchTower">GitHub</a> · Apache-2.0 + ELv2
+      <div class="ds-footer-base">
+        <p class="ds-faint" style="font-size:0.75rem">© 2026 WatchTower · Ankur Sinha. Free forever.</p>
+        <p class="ds-fine">No telemetry · No cookies · No trackers</p>
+      </div>
     </div>
   </footer>
+
+  <script>
+    (function () {
+      var burger = document.getElementById('nav-burger');
+      var drawer = document.getElementById('nav-drawer');
+      if (burger && drawer) {
+        burger.addEventListener('click', function () {
+          var open = drawer.classList.toggle('open');
+          burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+        drawer.querySelectorAll('a').forEach(function (a) {
+          a.addEventListener('click', function () { drawer.classList.remove('open'); burger.setAttribute('aria-expanded', 'false'); });
+        });
+      }
+    })();
+  </script>
+  <script src="../_assets/download.js" defer></script>
 </body>
 </html>

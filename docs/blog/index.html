@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Release notes &amp; updates — WatchTower</title>
   <meta name="description" content="What's new in WatchTower. Release notes, architecture deep-dives, and update announcements.">
+  <meta name="keywords" content="WatchTower release notes, WatchTower changelog, self-hosted PaaS updates, WatchTower blog">
+  <meta name="author" content="Ankur Sinha">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="theme-color" content="#0b1120">
   <link rel="canonical" href="https://sinhaankur.github.io/WatchTower/blog/">
@@ -14,181 +16,315 @@
   <meta property="og:description" content="What's new in WatchTower — release notes, architecture deep-dives, and announcements.">
   <meta property="og:url" content="https://sinhaankur.github.io/WatchTower/blog/">
   <meta property="og:image" content="https://sinhaankur.github.io/WatchTower/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="en_US">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Release notes & updates — WatchTower">
   <meta name="twitter:image" content="https://sinhaankur.github.io/WatchTower/og-image.png">
+
+  <link rel="icon" type="image/x-icon" href="../favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
   <link rel="icon" type="image/svg+xml" href="../wt-logo.svg">
+  <link rel="apple-touch-icon" sizes="152x152" href="../apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800;9..40,900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+  <!-- Shared design system (ported from the v0 redesign) -->
   <link rel="stylesheet" href="../_assets/site.css">
+
   <style>
-    .timeline {
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-      margin-top: 28px;
+    html { scroll-padding-top: 84px; }
+
+    .page-hero { position: relative; overflow: hidden; padding: 4.5rem 0 3.5rem; border-bottom: 1px solid rgb(34 48 77 / 0.5); }
+    @media (min-width: 768px) { .page-hero { padding: 6rem 0 4.5rem; } }
+    .page-hero-grid {
+      position: absolute; inset-inline: 0; top: 0; height: 420px;
+      -webkit-mask-image: radial-gradient(ellipse 75% 70% at 50% 0%, #000 20%, transparent 78%);
+      mask-image: radial-gradient(ellipse 75% 70% at 50% 0%, #000 20%, transparent 78%);
     }
-    .post {
-      border: 1px solid var(--wt-border);
-      border-radius: 14px;
-      padding: 22px 24px;
-      background: var(--wt-panel);
-      box-shadow: 0 1px 3px rgba(15,23,42,0.06);
-    }
-    .post header {
-      display: flex;
-      align-items: baseline;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-bottom: 8px;
-    }
-    .post h2 { margin: 0; font-size: 1.15rem; }
+    .page-hero-inner { position: relative; max-width: 48rem; }
+
+    .timeline { display: flex; flex-direction: column; gap: 1.25rem; margin-top: 2.5rem; }
+    .post { padding: 1.5rem 1.75rem; }
+    .post header { display: flex; align-items: baseline; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 0.5rem; }
     .post .ver {
-      display: inline-block;
-      padding: 2px 8px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      border-radius: 6px;
-      background: var(--wt-accent-soft);
-      border: 1px solid var(--wt-border);
+      display: inline-block; padding: 0.15rem 0.5rem; font-family: var(--font-mono); font-size: 0.72rem;
+      font-weight: 700; border-radius: 0.375rem; background: var(--amber-wash); border: 1px solid rgb(252 211 77 / 0.3); color: var(--amber);
     }
-    .post .meta { color: var(--wt-text-dim); font-size: 0.84rem; }
-    .post p { margin: 8px 0 0; color: var(--wt-text-dim); font-size: 0.95rem; }
-    .post .tags { margin-top: 10px; display: flex; gap: 6px; flex-wrap: wrap; }
-    .post .tag {
-      font-size: 0.75rem;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: rgba(15, 23, 42, 0.05);
-      color: var(--wt-text-dim);
-    }
+    .post h2 { margin: 0; font-size: 1.1rem; font-weight: 800; letter-spacing: -0.015em; color: var(--ink); flex: 1; min-width: 60%; }
+    .post .date { color: var(--faint); font-family: var(--font-mono); font-size: 0.72rem; }
+    .post p { margin: 0.5rem 0 0; color: var(--soft); font-size: 0.9375rem; line-height: 1.6; }
+    .post code { font-family: var(--font-mono); font-size: 0.82em; color: var(--amber); }
+    .post .tags { margin-top: 0.875rem; display: flex; gap: 0.375rem; flex-wrap: wrap; }
   </style>
 </head>
 <body>
-<div class="page-shell">
 
-<nav class="site-nav" aria-label="Site sections">
-  <a class="brand" href="../">
-    <span class="brand-mark"><svg viewBox="0 0 64 64" role="img" aria-label="Wt logo"><rect x="4" y="4" width="56" height="56" rx="12" fill="#fde68a" stroke="#0f172a" stroke-width="4"/><text x="32" y="42" text-anchor="middle" font-family="'DM Sans', system-ui, sans-serif" font-size="26" font-weight="800" fill="#b91c1c">Wt</text></svg></span>
-    <span>WatchTower</span>
-  </a>
-  <div class="nav-links">
-    <a class="nav-link" href="../">Home</a>
-    <a class="nav-link" href="../how-it-works/">How it works</a>
-    <a class="nav-link" href="../compare/">Compare</a>
-    <a class="nav-link" href="../pricing/">Pricing</a>
-    <a class="nav-link active" href="../blog/">Blog</a>
-    <a class="nav-link" href="../viewer.html">Docs</a>
-  </div>
-  <a class="nav-cta" href="https://github.com/sinhaankur/WatchTower" target="_blank" rel="noopener">⭐ GitHub</a>
-</nav>
+  <a href="#main" class="skip-link">Skip to content</a>
 
-<main class="site-main">
+  <!-- ── Nav (shared) ──────────────────────────────────────────────── -->
+  <header class="ds-nav">
+    <div class="ds-nav-inner">
+      <a href="/WatchTower/" class="ds-brand brand-row" aria-label="WatchTower home">
+        <span class="mark" style="width:30px;height:30px">
+          <span class="mark-beacon"></span>
+          <span class="mark-badge" style="font-size:14px">Wt<span class="mark-sheen"></span></span>
+        </span>
+        <span class="ds-wordmark">WatchTower</span>
+        <span class="ds-ver">v2.2.3</span>
+      </a>
+      <nav class="ds-links" aria-label="Primary">
+        <a class="ds-link" href="../features/">Features</a>
+        <a class="ds-link" href="../how-it-works/">How it works</a>
+        <a class="ds-link" href="../compare/">Compare</a>
+        <a class="ds-link" href="../pricing/">Pricing</a>
+        <a class="ds-link" href="../viewer.html">Docs</a>
+        <a class="ds-link active" href="../blog/" aria-current="page">Blog</a>
+      </nav>
+      <div class="ds-nav-actions">
+        <a class="ds-nav-demo" href="https://github.com/sinhaankur/WatchTower" target="_blank" rel="noopener">
+          <span class="blip"></span> Star on GitHub
+        </a>
+        <a class="js-download btn btn-primary btn-sm" href="https://github.com/sinhaankur/WatchTower/releases/latest" target="_blank" rel="noopener" aria-label="Download WatchTower">
+          <span class="js-dl-label">Download</span>
+        </a>
+      </div>
+      <div class="ds-mobile-actions">
+        <a class="js-download btn btn-primary btn-sm" href="https://github.com/sinhaankur/WatchTower/releases/latest" target="_blank" rel="noopener">
+          <span class="js-dl-label">Download</span>
+        </a>
+        <button type="button" class="ds-burger" id="nav-burger" aria-expanded="false" aria-controls="nav-drawer" aria-label="Open menu">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 4h12M2 8h12M2 12h12"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="ds-drawer" id="nav-drawer">
+      <nav class="ds-drawer-inner" aria-label="Mobile">
+        <a href="../features/">Features <span>›</span></a>
+        <a href="../how-it-works/">How it works <span>›</span></a>
+        <a href="../compare/">Compare <span>›</span></a>
+        <a href="../pricing/">Pricing <span>›</span></a>
+        <a href="../viewer.html">Docs <span>›</span></a>
+        <a href="../blog/">Blog <span>›</span></a>
+        <a href="https://github.com/sinhaankur/WatchTower" target="_blank" rel="noopener">GitHub <span>›</span></a>
+      </nav>
+    </div>
+  </header>
 
-  <section class="site-hero">
-    <span class="eyebrow">Updates</span>
-    <h1>Release notes &amp; updates</h1>
-    <p class="lead">
-      What's new in WatchTower, why each change matters, and what to look out for
-      when you upgrade. The full machine-readable history is on
-      <a href="https://github.com/sinhaankur/WatchTower/releases" target="_blank" rel="noopener">GitHub Releases</a>.
-    </p>
-  </section>
+  <main id="main">
 
-  <div class="timeline">
+    <!-- ── Hero ───────────────────────────────────────────────────── -->
+    <section class="page-hero">
+      <div class="page-hero-grid blueprint" aria-hidden="true"></div>
+      <div class="wrap page-hero-inner">
+        <div class="ds-eyebrow amber">Updates</div>
+        <h1 class="h1" style="margin-top:1.25rem">Release notes &amp; updates</h1>
+        <p class="lead" style="margin-top:1.25rem; max-width:44rem">
+          What's new in WatchTower, why each change matters, and what to look out for when you
+          upgrade. The full machine-readable history is on
+          <a class="link-amber" href="https://github.com/sinhaankur/WatchTower/releases" target="_blank" rel="noopener">GitHub Releases</a>.
+        </p>
+      </div>
+    </section>
 
-    <article class="post">
-      <header>
-        <span class="ver">v1.14.3</span>
-        <h2>Tray menu also had the Windows focus-stealing bug</h2>
-        <span class="meta">2026-05</span>
-      </header>
-      <p>
-        Caught while reviewing 1.14.2: the tray icon's right-click "Open WatchTower"
-        item still called <code>mainWindow.show()</code> + <code>.focus()</code> directly —
-        the same flawed pattern fixed elsewhere. Now routes through
-        <code>bringWindowToFront()</code>. Trivial follow-up; no other changes.
-      </p>
-      <div class="tags"><span class="tag">desktop</span><span class="tag">bugfix</span></div>
-    </article>
+    <!-- ── Timeline ───────────────────────────────────────────────── -->
+    <section class="section" style="padding-top:3rem">
+      <div class="wrap" style="max-width:52rem">
+        <div class="timeline">
 
-    <article class="post">
-      <header>
-        <span class="ver">v1.14.2</span>
-        <h2>Windows: relaunch from tray + "where did the window go?" UX</h2>
-        <span class="meta">2026-05</span>
-      </header>
-      <p>
-        On Windows, X-button hides to the system tray, but
-        <code>SetForegroundWindow</code> rejects focus-stealing from non-user-gesture
-        callers — so re-clicking the desktop shortcut appeared to do nothing. New
-        <code>bringWindowToFront()</code> helper does the standard restore + show +
-        always-on-top toggle dance.
-      </p>
-      <div class="tags"><span class="tag">desktop</span><span class="tag">windows</span><span class="tag">ux</span></div>
-    </article>
+          <article class="card post">
+            <header>
+              <h2>A calmer, more polished UI</h2>
+              <span class="ver">v2.2.3</span>
+              <span class="date">2026-12</span>
+            </header>
+            <p>
+              Deployment status now reads as a quiet colored dot + label instead of a loud boxed
+              badge, across your Sites and project pages — dense but calm. The menu-bar identity row
+              became an expandable submenu (Account Settings, Switch account, Sign out), and light
+              mode sits on a warm off-white "paper" canvas with hairline borders and softer
+              elevation. Your amber brand accent stays.
+            </p>
+            <div class="tags"><span class="chip plain">ui</span><span class="chip plain">polish</span></div>
+          </article>
 
-    <article class="post">
-      <header>
-        <span class="ver">v1.14.1</span>
-        <h2>Bundled Python ABI mismatch broke win-x64 / mac-x64 / linux-arm64</h2>
-        <span class="meta">2026-05</span>
-      </header>
-      <p>
-        CI was building one Python bundle and shipping it across all platform/arch
-        combos. <code>_pydantic_core.so</code> on a Mac arm64 DMG was an x86_64
-        binary, so the app silently exited at startup. <code>verify-release.sh</code>
-        was added to grep <code>file</code> output of every artifact's bundled
-        <code>.so</code>s — running it on every release prevents this class of
-        regression from reaching users again.
-      </p>
-      <div class="tags"><span class="tag">ci</span><span class="tag">release-quality</span></div>
-    </article>
+          <article class="card post">
+            <header>
+              <h2>Tailscale-grade tray, resource monitoring, one-click Podman setup</h2>
+              <span class="ver">v2.2.0</span>
+              <span class="date">2026-11</span>
+            </header>
+            <p>
+              Left-click the tray icon for a rich native popover — connection toggle, your identity,
+              this device, live Tailscale + container-runtime status, and the app's own CPU/RAM
+              footprint (around 35 MB idle). A fresh install that has never initialized Podman now
+              offers <strong>Set up</strong> — it creates and starts the machine for you instead of a
+              dead-end "Start". Plus security + supply-chain fixes: patched a HIGH
+              <code>follow-redirects</code> advisory, added <code>SECURITY.md</code> + CodeQL, and
+              switched PyPI publishing to credential-free OIDC Trusted Publishing.
+            </p>
+            <div class="tags"><span class="chip plain">desktop</span><span class="chip plain">runtime</span><span class="chip plain">security</span></div>
+          </article>
 
-    <article class="post">
-      <header>
-        <span class="ver">v1.14.0</span>
-        <h2>Complete local Podman lifecycle — logs, restart, dashboard</h2>
-        <span class="meta">2026-05</span>
-      </header>
-      <p>
-        Local containers tab now shows full lifecycle: per-container logs (tailed),
-        restart, stop, image inspection. Dashboard surfaces running counts pulled
-        from <code>podman ps</code>. No remote nodes required — useful for homelab
-        operators running everything on one machine.
-      </p>
-      <div class="tags"><span class="tag">feature</span><span class="tag">runtime</span></div>
-    </article>
+          <article class="card post">
+            <header>
+              <h2>Small fast updates, a live node mesh, and email that just works</h2>
+              <span class="ver">v1.21.0</span>
+              <span class="date">2026-10</span>
+            </header>
+            <p>
+              Desktop updates shrink from ~200 MB to under 1 MB: the heavy shell changes rarely, and
+              the part that changes every release ships as a tiny signed payload — verified twice
+              (checksum + Ed25519 signature) before it runs, with automatic quarantine + rollback if
+              a payload fails to boot. Machines on your tailnet now gossip their health to each other
+              (authenticated SWIM), so the Servers view shows who's up <em>right now</em>, with
+              optional auto-failover of the control plane.
+            </p>
+            <div class="tags"><span class="chip plain">updates</span><span class="chip plain">mesh</span><span class="chip plain">reliability</span></div>
+          </article>
 
-    <article class="post">
-      <header>
-        <span class="ver">v1.13.0</span>
-        <h2>Local-first deploys + account/security UX</h2>
-        <span class="meta">2026-05</span>
-      </header>
-      <p>
-        New "deploy locally first, ship to a remote later" workflow. Lets you
-        validate a project on your laptop, see logs, debug build issues — then
-        register a remote node and replay the same deploy with one click.
-        Account/security panel surfaces session age, signed-in identity, and
-        active API tokens.
-      </p>
-      <div class="tags"><span class="tag">feature</span><span class="tag">workflow</span></div>
-    </article>
+          <article class="card post">
+            <header>
+              <h2>Off-host backups + ntfy notifications</h2>
+              <span class="ver">v1.19.0</span>
+              <span class="date">2026-09</span>
+            </header>
+            <p>
+              Every backup can now auto-copy to another device on your network (over Tailscale) or a
+              cloud/NAS folder, so your data survives a dead disk — on macOS, Linux, and Windows.
+              Deploy and backup events can push to ntfy, so you get a phone notification the moment
+              something ships or a job finishes.
+            </p>
+            <div class="tags"><span class="chip plain">feature</span><span class="chip plain">backups</span></div>
+          </article>
 
-  </div>
+          <article class="card post">
+            <header>
+              <h2>Tray menu also had the Windows focus-stealing bug</h2>
+              <span class="ver">v1.14.3</span>
+              <span class="date">2026-05</span>
+            </header>
+            <p>
+              Caught while reviewing 1.14.2: the tray icon's right-click "Open WatchTower" item still
+              called <code>mainWindow.show()</code> + <code>.focus()</code> directly — the same flawed
+              pattern fixed elsewhere. Now routes through <code>bringWindowToFront()</code>. Trivial
+              follow-up; no other changes.
+            </p>
+            <div class="tags"><span class="chip plain">desktop</span><span class="chip plain">bugfix</span></div>
+          </article>
 
-  <div class="cta-row" style="justify-content: center; margin-top: 40px;">
-    <a class="cta-btn ghost" href="https://github.com/sinhaankur/WatchTower/releases" target="_blank" rel="noopener">See all releases on GitHub</a>
-    <a class="cta-btn ghost" href="https://github.com/sinhaankur/WatchTower/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Full CHANGELOG.md</a>
-  </div>
+          <article class="card post">
+            <header>
+              <h2>Windows: relaunch from tray + "where did the window go?" UX</h2>
+              <span class="ver">v1.14.2</span>
+              <span class="date">2026-05</span>
+            </header>
+            <p>
+              On Windows, the X-button hides to the system tray, but <code>SetForegroundWindow</code>
+              rejects focus-stealing from non-user-gesture callers — so re-clicking the desktop
+              shortcut appeared to do nothing. A new <code>bringWindowToFront()</code> helper does the
+              standard restore + show + always-on-top toggle dance.
+            </p>
+            <div class="tags"><span class="chip plain">desktop</span><span class="chip plain">windows</span><span class="chip plain">ux</span></div>
+          </article>
 
-</main>
+          <article class="card post">
+            <header>
+              <h2>Bundled Python ABI mismatch broke win-x64 / mac-x64 / linux-arm64</h2>
+              <span class="ver">v1.14.1</span>
+              <span class="date">2026-05</span>
+            </header>
+            <p>
+              CI was building one Python bundle and shipping it across all platform/arch combos.
+              <code>_pydantic_core.so</code> on a Mac arm64 DMG was an x86_64 binary, so the app
+              silently exited at startup. <code>verify-release.sh</code> was added to grep
+              <code>file</code> output of every artifact's bundled <code>.so</code>s — running it on
+              every release prevents this class of regression from reaching users again.
+            </p>
+            <div class="tags"><span class="chip plain">ci</span><span class="chip plain">release-quality</span></div>
+          </article>
 
-<footer class="site-footer">
-  WatchTower — open-core (Apache 2.0 + ELv2). <a href="https://github.com/sinhaankur/WatchTower">Source on GitHub</a>.
-</footer>
+          <article class="card post">
+            <header>
+              <h2>Complete local Podman lifecycle — logs, restart, dashboard</h2>
+              <span class="ver">v1.14.0</span>
+              <span class="date">2026-05</span>
+            </header>
+            <p>
+              The local containers tab now shows the full lifecycle: per-container logs (tailed),
+              restart, stop, image inspection. The dashboard surfaces running counts pulled from
+              <code>podman ps</code>. No remote nodes required — useful for homelab operators running
+              everything on one machine.
+            </p>
+            <div class="tags"><span class="chip plain">feature</span><span class="chip plain">runtime</span></div>
+          </article>
 
-</div>
+          <article class="card post">
+            <header>
+              <h2>Local-first deploys + account/security UX</h2>
+              <span class="ver">v1.13.0</span>
+              <span class="date">2026-05</span>
+            </header>
+            <p>
+              A new "deploy locally first, ship to a remote later" workflow. Validate a project on
+              your laptop, see logs, debug build issues — then register a remote node and replay the
+              same deploy with one click. The account/security panel surfaces session age, signed-in
+              identity, and active API tokens.
+            </p>
+            <div class="tags"><span class="chip plain">feature</span><span class="chip plain">workflow</span></div>
+          </article>
+
+        </div>
+
+        <div style="margin-top:2.5rem; display:flex; flex-wrap:wrap; gap:0.75rem; justify-content:center">
+          <a class="btn btn-secondary btn-md" href="https://github.com/sinhaankur/WatchTower/releases" target="_blank" rel="noopener">See all releases on GitHub</a>
+          <a class="btn btn-ghost btn-md" href="https://github.com/sinhaankur/WatchTower/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Full CHANGELOG.md</a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ── Footer (shared) ──────────────────────────────────────────── -->
+  <footer class="ds-footer">
+    <div class="wrap ds-footer-grid">
+      <div>
+        <div class="ds-brand brand-row">
+          <span class="mark" style="width:30px;height:30px"><span class="mark-badge" style="font-size:14px">Wt</span></span>
+          <span class="ds-wordmark">WatchTower</span>
+        </div>
+        <p class="ds-footer-blurb" style="margin-top:1rem">Self-hosted Vercel on a computer you already own. When a deploy breaks, it fixes itself.</p>
+        <p class="ds-fine" style="margin-top:1.25rem">Open source · Apache-2.0</p>
+      </div>
+      <nav class="ds-footer-col" aria-label="Product"><h2>Product</h2><ul><li><a href="../features/">Features</a></li><li><a href="../how-it-works/">How it works</a></li><li><a href="../compare/">Compare</a></li><li><a href="../pricing/">Pricing</a></li></ul></nav>
+      <nav class="ds-footer-col" aria-label="Resources"><h2>Resources</h2><ul><li><a href="../viewer.html">Documentation</a></li><li><a href="../blog/">Blog</a></li><li><a href="../#install">Install</a></li><li><a href="../#security">Security</a></li></ul></nav>
+      <nav class="ds-footer-col" aria-label="Community"><h2>Community</h2><ul><li><a href="https://github.com/sinhaankur/WatchTower" target="_blank" rel="noopener">GitHub</a></li><li><a href="https://github.com/sinhaankur/WatchTower/discussions" target="_blank" rel="noopener">Discussions</a></li><li><a href="https://github.com/sinhaankur/WatchTower/issues" target="_blank" rel="noopener">Issues</a></li><li><a href="https://github.com/sinhaankur/WatchTower/blob/main/LICENSE" target="_blank" rel="noopener">License</a></li></ul></nav>
+    </div>
+    <div class="wrap">
+      <div class="ds-footer-base">
+        <p class="ds-faint" style="font-size:0.75rem">© 2026 WatchTower · Ankur Sinha. Free forever.</p>
+        <p class="ds-fine">No telemetry · No cookies · No trackers</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var burger = document.getElementById('nav-burger');
+      var drawer = document.getElementById('nav-drawer');
+      if (burger && drawer) {
+        burger.addEventListener('click', function () {
+          var open = drawer.classList.toggle('open');
+          burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+        drawer.querySelectorAll('a').forEach(function (a) {
+          a.addEventListener('click', function () { drawer.classList.remove('open'); burger.setAttribute('aria-expanded', 'false'); });
+        });
+      }
+    })();
+  </script>
+  <script src="../_assets/download.js" defer></script>
 </body>
 </html>

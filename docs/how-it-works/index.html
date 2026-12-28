@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>How WatchTower works — architecture &amp; flow</title>
   <meta name="description" content="A walkthrough of how WatchTower deploys apps to your servers — from git push to running container, with no third-party cloud in the loop.">
+  <meta name="keywords" content="WatchTower architecture, how WatchTower works, self-hosted deploy pipeline, git push to container, Tailscale mesh, rootless Podman deploy, FastAPI control plane">
+  <meta name="author" content="Ankur Sinha">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="theme-color" content="#0b1120">
   <link rel="canonical" href="https://sinhaankur.github.io/WatchTower/how-it-works/">
@@ -14,262 +16,302 @@
   <meta property="og:description" content="From git push to running container on your own hardware — no third-party cloud in the loop.">
   <meta property="og:url" content="https://sinhaankur.github.io/WatchTower/how-it-works/">
   <meta property="og:image" content="https://sinhaankur.github.io/WatchTower/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="en_US">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="How WatchTower works — architecture & flow">
   <meta name="twitter:image" content="https://sinhaankur.github.io/WatchTower/og-image.png">
+
+  <link rel="icon" type="image/x-icon" href="../favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
   <link rel="icon" type="image/svg+xml" href="../wt-logo.svg">
+  <link rel="apple-touch-icon" sizes="152x152" href="../apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800;9..40,900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+  <!-- Shared design system (ported from the v0 redesign) -->
   <link rel="stylesheet" href="../_assets/site.css">
+
   <style>
-    .pipeline {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 14px;
-      margin: 28px 0;
+    html { scroll-padding-top: 84px; }
+
+    .page-hero { position: relative; overflow: hidden; padding: 4.5rem 0 3.5rem; border-bottom: 1px solid rgb(34 48 77 / 0.5); }
+    @media (min-width: 768px) { .page-hero { padding: 6rem 0 4.5rem; } }
+    .page-hero-grid {
+      position: absolute; inset-inline: 0; top: 0; height: 420px;
+      -webkit-mask-image: radial-gradient(ellipse 75% 70% at 50% 0%, #000 20%, transparent 78%);
+      mask-image: radial-gradient(ellipse 75% 70% at 50% 0%, #000 20%, transparent 78%);
     }
-    .stage {
-      border: 1px solid var(--wt-border);
-      border-radius: 12px;
-      padding: 16px;
-      background: var(--wt-panel-soft);
-      box-shadow: 0 1px 3px rgba(15,23,42,0.06);
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
+    .page-hero-inner { position: relative; max-width: 48rem; }
+
+    /* pipeline */
+    .pipeline { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-top: 2rem; }
+    .stage { padding: 1.125rem; display: flex; flex-direction: column; gap: 0.375rem; }
+    .stage .stage-num { font-family: var(--font-mono); font-size: 0.68rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--amber); }
+    .stage h3 { margin: 0; font-size: 1rem; font-weight: 800; color: var(--ink); }
+    .stage p { margin: 0; font-size: 0.86rem; color: var(--soft); line-height: 1.55; }
+    .stage code, .arch-card code, .prose code { font-family: var(--font-mono); font-size: 0.82em; color: var(--amber); }
+
+    /* arch cards */
+    .arch-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.25rem; margin-top: 1.75rem; }
+    .arch-card { padding: 1.25rem; }
+    .arch-card h4 { margin: 0 0 0.5rem; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+    .arch-card p { font-size: 0.86rem; color: var(--soft); margin: 0; line-height: 1.55; }
+
+    /* prose + callout */
+    .prose p { color: var(--soft); font-size: 0.9375rem; line-height: 1.65; margin-top: 1rem; max-width: 60rem; }
+    .note {
+      margin-top: 1.5rem; border-radius: 0.75rem; border: 1px solid rgb(252 211 77 / 0.3);
+      background: var(--amber-wash); padding: 1rem 1.25rem; font-size: 0.9375rem; line-height: 1.6; color: var(--ink);
     }
-    .stage .stage-num {
-      font-size: 0.75rem;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--wt-text-dim);
+
+    /* terminal */
+    .term-block {
+      margin-top: 1.5rem; overflow-x: auto; border-radius: var(--radius-card); border: 1px solid rgb(34 48 77 / 0.8);
+      background: var(--well); padding: 1.25rem; font-family: var(--font-mono); font-size: 0.8rem; line-height: 1.9; color: var(--soft);
     }
-    .stage h3 { margin: 0; font-size: 1rem; }
-    .stage p { margin: 0; font-size: 0.88rem; color: var(--wt-text-dim); }
-    pre {
-      background: #0f172a;
-      color: #f1f5f9;
-      border-radius: 10px;
-      padding: 16px 18px;
-      overflow-x: auto;
-      font-size: 0.85rem;
-    }
-    .arch-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 16px;
-      margin-top: 16px;
-    }
-    .arch-card {
-      border: 1px solid var(--wt-border);
-      border-radius: 12px;
-      padding: 16px;
-      background: var(--wt-panel);
-      box-shadow: 0 1px 3px rgba(15,23,42,0.06);
-    }
-    .arch-card h4 { margin: 0 0 8px; font-size: 0.95rem; }
-    .arch-card p { font-size: 0.86rem; color: var(--wt-text-dim); margin: 0; }
+    .term-block .c { color: var(--faint); }
+    .diagram { width: 100%; height: auto; margin-top: 1.5rem; font-family: var(--font-sans); }
   </style>
 </head>
 <body>
-<div class="page-shell">
 
-<nav class="site-nav" aria-label="Site sections">
-  <a class="brand" href="../">
-    <span class="brand-mark"><svg viewBox="0 0 64 64" role="img" aria-label="Wt logo"><rect x="4" y="4" width="56" height="56" rx="12" fill="#fde68a" stroke="#0f172a" stroke-width="4"/><text x="32" y="42" text-anchor="middle" font-family="'DM Sans', system-ui, sans-serif" font-size="26" font-weight="800" fill="#b91c1c">Wt</text></svg></span>
-    <span>WatchTower</span>
-  </a>
-  <div class="nav-links">
-    <a class="nav-link" href="../">Home</a>
-    <a class="nav-link" href="../features/">Features</a>
-    <a class="nav-link active" href="../how-it-works/">How it works</a>
-    <a class="nav-link" href="../compare/">Compare</a>
-    <a class="nav-link" href="../pricing/">Pricing</a>
-    <a class="nav-link" href="../blog/">Blog</a>
-    <a class="nav-link" href="../viewer.html">Docs</a>
-  </div>
-  <a class="nav-cta" href="https://github.com/sinhaankur/WatchTower" target="_blank" rel="noopener">⭐ GitHub</a>
-</nav>
+  <a href="#main" class="skip-link">Skip to content</a>
 
-<main class="site-main">
-
-  <section class="site-hero">
-    <span class="eyebrow">How it works</span>
-    <h1>Git push → running container, on your hardware</h1>
-    <p class="lead">
-      WatchTower deploys apps to servers you own over SSH. No proxies, no third-party
-      build cloud, no per-deploy fees. Here's the full lifecycle.
-    </p>
-  </section>
-
-  <section class="panel">
-    <h2>The deploy pipeline</h2>
-    <div class="pipeline">
-      <div class="stage">
-        <span class="stage-num">1 / 6</span>
-        <h3>Trigger</h3>
-        <p>GitHub webhook, manual button, scheduled cron, or CLI. WatchTower verifies the HMAC signature, dedupes replays, and enqueues a build.</p>
+  <!-- ── Nav (shared) ──────────────────────────────────────────────── -->
+  <header class="ds-nav">
+    <div class="ds-nav-inner">
+      <a href="/WatchTower/" class="ds-brand brand-row" aria-label="WatchTower home">
+        <span class="mark" style="width:30px;height:30px">
+          <span class="mark-beacon"></span>
+          <span class="mark-badge" style="font-size:14px">Wt<span class="mark-sheen"></span></span>
+        </span>
+        <span class="ds-wordmark">WatchTower</span>
+        <span class="ds-ver">v2.2.3</span>
+      </a>
+      <nav class="ds-links" aria-label="Primary">
+        <a class="ds-link" href="../features/">Features</a>
+        <a class="ds-link active" href="../how-it-works/" aria-current="page">How it works</a>
+        <a class="ds-link" href="../compare/">Compare</a>
+        <a class="ds-link" href="../pricing/">Pricing</a>
+        <a class="ds-link" href="../viewer.html">Docs</a>
+        <a class="ds-link" href="../blog/">Blog</a>
+      </nav>
+      <div class="ds-nav-actions">
+        <a class="ds-nav-demo" href="https://github.com/sinhaankur/WatchTower" target="_blank" rel="noopener">
+          <span class="blip"></span> Star on GitHub
+        </a>
+        <a class="js-download btn btn-primary btn-sm" href="https://github.com/sinhaankur/WatchTower/releases/latest" target="_blank" rel="noopener" aria-label="Download WatchTower">
+          <span class="js-dl-label">Download</span>
+        </a>
       </div>
-      <div class="stage">
-        <span class="stage-num">2 / 6</span>
-        <h3>Queue</h3>
-        <p>If Redis is configured the build goes to RQ; otherwise it falls back to in-process BackgroundTasks. Builds survive API restarts on the Redis path.</p>
-      </div>
-      <div class="stage">
-        <span class="stage-num">3 / 6</span>
-        <h3>Build</h3>
-        <p>Worker clones the repo into <code>$WATCHTOWER_BUILD_DIR</code>, runs the build command, and packages the artifact. Build env detected via Nixpacks or your custom command.</p>
-      </div>
-      <div class="stage">
-        <span class="stage-num">4 / 6</span>
-        <h3>Ship</h3>
-        <p>rsync over SSH (via fabric) to each <code>OrgNode</code> registered to the project. SSH keys are encrypted at rest with Fernet.</p>
-      </div>
-      <div class="stage">
-        <span class="stage-num">5 / 6</span>
-        <h3>Reload</h3>
-        <p>Each node runs its configured reload command — systemd unit restart, container swap, nginx reload, whatever you set. WatchTower waits for healthy.</p>
-      </div>
-      <div class="stage">
-        <span class="stage-num">6 / 6</span>
-        <h3>Observe</h3>
-        <p><code>Deployment.status</code> updates live in the dashboard. Failed deploys auto-rollback if the previous artifact is still on the node.</p>
+      <div class="ds-mobile-actions">
+        <a class="js-download btn btn-primary btn-sm" href="https://github.com/sinhaankur/WatchTower/releases/latest" target="_blank" rel="noopener">
+          <span class="js-dl-label">Download</span>
+        </a>
+        <button type="button" class="ds-burger" id="nav-burger" aria-expanded="false" aria-controls="nav-drawer" aria-label="Open menu">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 4h12M2 8h12M2 12h12"/></svg>
+        </button>
       </div>
     </div>
-    <div class="callout">
-      The whole pipeline runs on the WatchTower process you control — no
-      third party sees your code, your env vars, or your build artifacts.
-      Same threat model as running CI locally.
+    <div class="ds-drawer" id="nav-drawer">
+      <nav class="ds-drawer-inner" aria-label="Mobile">
+        <a href="../features/">Features <span>›</span></a>
+        <a href="../how-it-works/">How it works <span>›</span></a>
+        <a href="../compare/">Compare <span>›</span></a>
+        <a href="../pricing/">Pricing <span>›</span></a>
+        <a href="../viewer.html">Docs <span>›</span></a>
+        <a href="../blog/">Blog <span>›</span></a>
+        <a href="https://github.com/sinhaankur/WatchTower" target="_blank" rel="noopener">GitHub <span>›</span></a>
+      </nav>
     </div>
-  </section>
+  </header>
 
-  <section class="panel">
-    <h2>What's inside the WatchTower process</h2>
-    <p>One FastAPI app at <code>watchtower.api:app</code>. Same process serves the React SPA from <code>web/dist</code> in production — no separate frontend server.</p>
-    <div class="arch-grid">
-      <div class="arch-card">
-        <h4>API + auth</h4>
-        <p>Routers under <code>/api/*</code>. Auth via signed user-session token (GitHub OAuth or Device Flow) or a static <code>WATCHTOWER_API_TOKEN</code> for CI.</p>
+  <main id="main">
+
+    <!-- ── Hero ───────────────────────────────────────────────────── -->
+    <section class="page-hero">
+      <div class="page-hero-grid blueprint" aria-hidden="true"></div>
+      <div class="wrap page-hero-inner">
+        <div class="ds-eyebrow amber">How it works</div>
+        <h1 class="h1" style="margin-top:1.25rem">Git push → running container, on your hardware</h1>
+        <p class="lead" style="margin-top:1.25rem; max-width:44rem">
+          WatchTower deploys apps to servers you own over SSH. No proxies, no third-party build
+          cloud, no per-deploy fees. Here's the full lifecycle.
+        </p>
       </div>
-      <div class="arch-card">
-        <h4>Database</h4>
-        <p>SQLite by default at <code>~/.watchtower/watchtower.db</code>. Postgres-capable via <code>DATABASE_URL</code>. Migrations are Alembic-driven.</p>
+    </section>
+
+    <!-- ── Pipeline ───────────────────────────────────────────────── -->
+    <section class="section" style="padding-top:4rem; padding-bottom:0">
+      <div class="wrap">
+        <div class="ds-eyebrow">The deploy pipeline</div>
+        <h2 class="h2" style="margin-top:1rem; max-width:34rem">Six stages, all on a process you control</h2>
+        <div class="pipeline">
+          <article class="card stage"><span class="stage-num">1 / 6</span><h3>Trigger</h3><p>GitHub webhook, manual button, scheduled cron, or CLI. WatchTower verifies the HMAC signature, dedupes replays, and enqueues a build.</p></article>
+          <article class="card stage"><span class="stage-num">2 / 6</span><h3>Queue</h3><p>If Redis is configured the build goes to RQ; otherwise it falls back to in-process BackgroundTasks. Builds survive API restarts on the Redis path.</p></article>
+          <article class="card stage"><span class="stage-num">3 / 6</span><h3>Build</h3><p>Worker clones the repo into <code>$WATCHTOWER_BUILD_DIR</code>, runs the build command, and packages the artifact. Build env detected via Nixpacks or your custom command.</p></article>
+          <article class="card stage"><span class="stage-num">4 / 6</span><h3>Ship</h3><p>rsync over SSH (via fabric) to each <code>OrgNode</code> registered to the project. SSH keys are encrypted at rest with Fernet.</p></article>
+          <article class="card stage"><span class="stage-num">5 / 6</span><h3>Reload</h3><p>Each node runs its configured reload command — systemd unit restart, container swap, nginx reload, whatever you set. WatchTower waits for healthy.</p></article>
+          <article class="card stage"><span class="stage-num">6 / 6</span><h3>Observe</h3><p><code>Deployment.status</code> updates live in the dashboard. Failed deploys auto-rollback if the previous artifact is still on the node.</p></article>
+        </div>
+        <div class="note">
+          The whole pipeline runs on the WatchTower process you control — no third party sees your
+          code, your env vars, or your build artifacts. Same threat model as running CI locally.
+        </div>
       </div>
-      <div class="arch-card">
-        <h4>Build queue</h4>
-        <p>RQ + Redis when configured; FastAPI BackgroundTasks otherwise. Probe failure cached for the process lifetime so a missing broker doesn't add 2s to every webhook.</p>
+    </section>
+
+    <!-- ── Inside the process ─────────────────────────────────────── -->
+    <section class="section">
+      <div class="wrap prose">
+        <div class="ds-eyebrow">Inside the box</div>
+        <h2 class="h2" style="margin-top:1rem; max-width:40rem">What's inside the WatchTower process</h2>
+        <p>One FastAPI app at <code>watchtower.api:app</code>. The same process serves the React SPA from <code>web/dist</code> in production — no separate frontend server.</p>
+        <div class="arch-grid">
+          <article class="card arch-card"><h4>API + auth</h4><p>Routers under <code>/api/*</code>. Auth via signed user-session token (GitHub OAuth or Device Flow) or a static <code>WATCHTOWER_API_TOKEN</code> for CI.</p></article>
+          <article class="card arch-card"><h4>Database</h4><p>SQLite by default at <code>~/.watchtower/watchtower.db</code>. Postgres-capable via <code>DATABASE_URL</code>. Migrations are Alembic-driven.</p></article>
+          <article class="card arch-card"><h4>Build queue</h4><p>RQ + Redis when configured; FastAPI BackgroundTasks otherwise. Probe failure cached for the process lifetime so a missing broker doesn't add 2s to every webhook.</p></article>
+          <article class="card arch-card"><h4>Builder</h4><p>Clone → build → package → rsync → SSH reload. Per-deploy isolation in <code>$WATCHTOWER_BUILD_DIR</code>. The audit log records every mutation.</p></article>
+          <article class="card arch-card"><h4>Container watcher</h4><p>Optional <code>watchtower start</code> daemon polls running Podman containers, pulls newer images, and restarts on a schedule. Configured via <code>config/watchtower.yml</code>.</p></article>
+          <article class="card arch-card"><h4>LLM agent</h4><p>Provider-agnostic — speaks any OpenAI-compatible endpoint (Ollama, LM Studio, OpenAI, OpenRouter). Tools run under the caller's identity, no privilege escalation.</p></article>
+        </div>
       </div>
-      <div class="arch-card">
-        <h4>Builder</h4>
-        <p>Clone → build → package → rsync → SSH reload. Per-deploy isolation in <code>$WATCHTOWER_BUILD_DIR</code>. Audit log records every mutation.</p>
+    </section>
+
+    <!-- ── Mesh ───────────────────────────────────────────────────── -->
+    <section class="section section-top" style="background:var(--abyss)">
+      <div class="wrap prose">
+        <div class="ds-eyebrow amber">The mesh</div>
+        <h2 class="h2" style="margin-top:1rem; max-width:40rem">Your machines form a private mesh</h2>
+        <p>Every computer you add — a laptop, a Mac mini, a Raspberry Pi, even a cloud box — joins one encrypted Tailscale network. They all see each other; the internet sees nothing until you say so.</p>
+        <svg viewBox="0 0 760 340" role="img" aria-label="Diagram: GitHub pushes into WatchTower on your laptop; your laptop, a Mac mini, a Raspberry Pi, and an optional cloud box are all connected to each other in an encrypted Tailscale mesh; going public via Cloudflare is optional." class="diagram">
+          <defs>
+            <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="#7183a3"/>
+            </marker>
+          </defs>
+
+          <!-- Mesh boundary -->
+          <rect x="200" y="70" width="470" height="248" rx="18" fill="rgb(252 211 77 / 0.06)" stroke="rgb(252 211 77 / 0.45)" stroke-width="1.5" stroke-dasharray="7 6"/>
+          <text x="435" y="94" font-size="12" font-weight="600" fill="#fcd34d" text-anchor="middle">encrypted Tailscale mesh</text>
+
+          <!-- mesh links -->
+          <g stroke="rgb(252 211 77 / 0.5)" stroke-width="1.5" stroke-dasharray="5 5" fill="none">
+            <line x1="360" y1="150" x2="500" y2="150"/>
+            <line x1="360" y1="215" x2="500" y2="258"/>
+            <line x1="565" y1="178" x2="565" y2="230"/>
+            <line x1="330" y1="200" x2="405" y2="252"/>
+            <line x1="465" y1="270" x2="500" y2="262"/>
+          </g>
+
+          <!-- GitHub -->
+          <rect x="18" y="120" width="130" height="60" rx="12" fill="#0e1627" stroke="#22304d" stroke-width="1.5"/>
+          <text x="83" y="146" font-size="14" font-weight="700" fill="#f1f5f9" text-anchor="middle">GitHub</text>
+          <text x="83" y="164" font-size="11" fill="#9fb0cc" text-anchor="middle">your repo</text>
+          <line x1="148" y1="150" x2="208" y2="150" stroke="#7183a3" stroke-width="2" marker-end="url(#arr)"/>
+          <text x="178" y="141" font-size="11" font-style="italic" fill="#9fb0cc" text-anchor="middle">push</text>
+
+          <!-- Your laptop (primary) -->
+          <rect x="212" y="118" width="148" height="82" rx="12" fill="rgb(252 211 77 / 0.14)" stroke="#fcd34d" stroke-width="2.5"/>
+          <text x="286" y="146" font-size="14" font-weight="800" fill="#f1f5f9" text-anchor="middle">Your laptop</text>
+          <text x="286" y="165" font-size="11" fill="#fcd34d" text-anchor="middle">runs WatchTower</text>
+          <text x="286" y="184" font-size="11" font-weight="700" fill="#f87171" text-anchor="middle">site live here</text>
+
+          <!-- Mac mini -->
+          <rect x="500" y="120" width="132" height="58" rx="12" fill="#111a2e" stroke="#22304d" stroke-width="1.5"/>
+          <text x="566" y="144" font-size="13" font-weight="700" fill="#f1f5f9" text-anchor="middle">Mac mini</text>
+          <text x="566" y="161" font-size="11" fill="#9fb0cc" text-anchor="middle">database node</text>
+
+          <!-- Cloud box -->
+          <rect x="500" y="230" width="132" height="58" rx="12" fill="#111a2e" stroke="#22304d" stroke-width="1.5"/>
+          <text x="566" y="254" font-size="13" font-weight="700" fill="#f1f5f9" text-anchor="middle">Cloud box</text>
+          <text x="566" y="271" font-size="11" fill="#9fb0cc" text-anchor="middle">optional standby</text>
+
+          <!-- Raspberry Pi -->
+          <rect x="330" y="230" width="132" height="58" rx="12" fill="#111a2e" stroke="#22304d" stroke-width="1.5"/>
+          <text x="396" y="254" font-size="13" font-weight="700" fill="#f1f5f9" text-anchor="middle">Raspberry Pi</text>
+          <text x="396" y="271" font-size="11" fill="#9fb0cc" text-anchor="middle">backups</text>
+
+          <!-- Public egress (optional) -->
+          <line x1="632" y1="140" x2="676" y2="60" stroke="#7183a3" stroke-width="2" stroke-dasharray="3 4" marker-end="url(#arr)"/>
+          <rect x="640" y="18" width="108" height="44" rx="10" fill="rgb(239 68 68 / 0.12)" stroke="rgb(239 68 68 / 0.5)" stroke-width="1.5"/>
+          <text x="694" y="36" font-size="12" font-weight="700" fill="#f87171" text-anchor="middle">Internet</text>
+          <text x="694" y="51" font-size="10" fill="#f87171" text-anchor="middle">via Cloudflare · opt-in</text>
+        </svg>
+        <div class="note">
+          Deploy to any of them from one dashboard. Reach them from anywhere — coffee shop, phone,
+          office — with nothing port-forwarded and nothing exposed. Public is a choice you make per
+          project, not a default you have to defend.
+        </div>
       </div>
-      <div class="arch-card">
-        <h4>Container watcher</h4>
-        <p>Optional <code>watchtower start</code> daemon polls running Podman containers, pulls newer images, and restarts on a schedule. Configured via <code>config/watchtower.yml</code>.</p>
-      </div>
-      <div class="arch-card">
-        <h4>LLM agent</h4>
-        <p>Provider-agnostic — speaks any OpenAI-compatible endpoint (Ollama, LM Studio, OpenAI, OpenRouter). Tools run under the caller's identity, no privilege escalation.</p>
-      </div>
-    </div>
-  </section>
+    </section>
 
-  <section class="panel">
-    <h2>Your machines form a private mesh</h2>
-    <p>Every computer you add — a laptop, a Mac mini, a Raspberry Pi, even a cloud box —
-    joins one encrypted Tailscale network. They all see each other; the internet sees
-    nothing until you say so.</p>
-    <svg viewBox="0 0 760 340" role="img" aria-label="Diagram: GitHub pushes into WatchTower on your laptop; your laptop, a Mac mini, a Raspberry Pi, and an optional cloud box are all connected to each other in an encrypted Tailscale mesh; going public via Cloudflare is optional." style="width:100%; height:auto; margin-top:10px; font-family:'DM Sans', system-ui, sans-serif;">
-      <defs>
-        <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#5c6472"/>
-        </marker>
-      </defs>
-
-      <!-- Mesh boundary: a soft rounded container makes "one private network"
-           legible without dashed lines crossing labels. -->
-      <rect x="200" y="70" width="470" height="248" rx="18" fill="#fffbeb" stroke="#f1d582" stroke-width="1.5" stroke-dasharray="7 6"/>
-      <text x="435" y="94" font-size="12" font-weight="600" fill="#8a7a2e" text-anchor="middle">encrypted Tailscale mesh</text>
-
-      <!-- mesh links between the three device nodes (inside the boundary,
-           routed to avoid label collisions) -->
-      <g stroke="#d9b229" stroke-width="1.5" stroke-dasharray="5 5" fill="none" opacity="0.85">
-        <line x1="360" y1="150" x2="500" y2="150"/>   <!-- laptop → Mac mini -->
-        <line x1="360" y1="215" x2="500" y2="258"/>   <!-- laptop → Cloud box -->
-        <line x1="565" y1="178" x2="565" y2="230"/>   <!-- Mac mini → Cloud box -->
-        <line x1="330" y1="200" x2="405" y2="252"/>   <!-- laptop → Raspberry Pi -->
-        <line x1="465" y1="270" x2="500" y2="262"/>   <!-- Raspberry Pi → Cloud box -->
-      </g>
-
-      <!-- GitHub -->
-      <rect x="18" y="120" width="130" height="60" rx="12" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
-      <text x="83" y="146" font-size="14" font-weight="700" fill="#0f172a" text-anchor="middle">GitHub</text>
-      <text x="83" y="164" font-size="11" fill="#5c6472" text-anchor="middle">your repo</text>
-      <line x1="148" y1="150" x2="208" y2="150" stroke="#5c6472" stroke-width="2" marker-end="url(#arr)"/>
-      <text x="178" y="141" font-size="11" font-style="italic" fill="#5c6472" text-anchor="middle">push</text>
-
-      <!-- Your laptop (primary) -->
-      <rect x="212" y="118" width="148" height="82" rx="12" fill="#fde68a" stroke="#0f172a" stroke-width="2.5"/>
-      <text x="286" y="146" font-size="14" font-weight="800" fill="#0f172a" text-anchor="middle">Your laptop</text>
-      <text x="286" y="165" font-size="11" fill="#7a5b00" text-anchor="middle">runs WatchTower</text>
-      <text x="286" y="184" font-size="11" font-weight="700" fill="#b91c1c" text-anchor="middle">site live here</text>
-
-      <!-- Mac mini -->
-      <rect x="500" y="120" width="132" height="58" rx="12" fill="#ffffff" stroke="#ece5d6" stroke-width="1.5"/>
-      <text x="566" y="144" font-size="13" font-weight="700" fill="#0f172a" text-anchor="middle">Mac mini</text>
-      <text x="566" y="161" font-size="11" fill="#5c6472" text-anchor="middle">database node</text>
-
-      <!-- Cloud box -->
-      <rect x="500" y="230" width="132" height="58" rx="12" fill="#ffffff" stroke="#ece5d6" stroke-width="1.5"/>
-      <text x="566" y="254" font-size="13" font-weight="700" fill="#0f172a" text-anchor="middle">Cloud box</text>
-      <text x="566" y="271" font-size="11" fill="#5c6472" text-anchor="middle">optional standby</text>
-
-      <!-- Raspberry Pi -->
-      <rect x="330" y="230" width="132" height="58" rx="12" fill="#ffffff" stroke="#ece5d6" stroke-width="1.5"/>
-      <text x="396" y="254" font-size="13" font-weight="700" fill="#0f172a" text-anchor="middle">Raspberry Pi</text>
-      <text x="396" y="271" font-size="11" fill="#5c6472" text-anchor="middle">backups</text>
-
-      <!-- Public egress (optional) — leaves the mesh boundary to the Internet -->
-      <line x1="632" y1="140" x2="676" y2="60" stroke="#5c6472" stroke-width="2" stroke-dasharray="3 4" marker-end="url(#arr)"/>
-      <rect x="640" y="18" width="108" height="44" rx="10" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.5"/>
-      <text x="694" y="36" font-size="12" font-weight="700" fill="#b91c1c" text-anchor="middle">Internet</text>
-      <text x="694" y="51" font-size="10" fill="#b91c1c" text-anchor="middle">via Cloudflare · opt-in</text>
-    </svg>
-    <div class="callout">
-      Deploy to any of them from one dashboard. Reach them from anywhere — coffee shop,
-      phone, office — with nothing port-forwarded and nothing exposed. Public is a
-      choice you make per project, not a default you have to defend.
-    </div>
-  </section>
-
-  <section class="panel">
-    <h2>Try it in 60 seconds</h2>
-    <pre><code># 1. clone and run
+    <!-- ── Try it ─────────────────────────────────────────────────── -->
+    <section class="section section-top">
+      <div class="wrap prose">
+        <div class="ds-eyebrow">Get going</div>
+        <h2 class="h2" style="margin-top:1rem">Try it in 60 seconds</h2>
+        <pre class="term-block"><span class="c"># 1. clone and run</span>
 git clone https://github.com/sinhaankur/WatchTower.git
 cd WatchTower
 ./run.sh
 
-# 2. open http://127.0.0.1:8000
+<span class="c"># 2. open http://127.0.0.1:8000</span>
 
-# 3. (optional) connect a remote host via SSH from the dashboard,
-#    register a project, push to its git repo to trigger a deploy
-</code></pre>
-    <div class="cta-row">
-      <a class="cta-btn btn-download js-download" href="https://github.com/sinhaankur/WatchTower/releases/latest" target="_blank" rel="noopener" aria-label="Download WatchTower">
-        <svg class="dl-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M5 21h14"/></svg>
-        <span class="dl-text"><span class="dl-label js-dl-label">Download</span><span class="dl-sub js-dl-sub">Free · macOS, Linux &amp; Windows</span></span>
-      </a>
-      <a class="cta-btn ghost" href="../viewer.html?doc=quick_reference">Read the docs</a>
+<span class="c"># 3. (optional) connect a remote host via SSH from the dashboard,</span>
+<span class="c">#    register a project, push to its git repo to trigger a deploy</span></pre>
+        <div style="margin-top:1.75rem; display:flex; flex-wrap:wrap; gap:0.75rem">
+          <a class="js-download btn btn-primary btn-lg" href="https://github.com/sinhaankur/WatchTower/releases/latest" target="_blank" rel="noopener" aria-label="Download WatchTower">
+            <span class="js-dl-label">Download</span>
+          </a>
+          <a class="btn btn-secondary btn-lg" href="../viewer.html?doc=quick_reference">Read the docs</a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ── Footer (shared) ──────────────────────────────────────────── -->
+  <footer class="ds-footer">
+    <div class="wrap ds-footer-grid">
+      <div>
+        <div class="ds-brand brand-row">
+          <span class="mark" style="width:30px;height:30px"><span class="mark-badge" style="font-size:14px">Wt</span></span>
+          <span class="ds-wordmark">WatchTower</span>
+        </div>
+        <p class="ds-footer-blurb" style="margin-top:1rem">Self-hosted Vercel on a computer you already own. When a deploy breaks, it fixes itself.</p>
+        <p class="ds-fine" style="margin-top:1.25rem">Open source · Apache-2.0</p>
+      </div>
+      <nav class="ds-footer-col" aria-label="Product"><h2>Product</h2><ul><li><a href="../features/">Features</a></li><li><a href="../how-it-works/">How it works</a></li><li><a href="../compare/">Compare</a></li><li><a href="../pricing/">Pricing</a></li></ul></nav>
+      <nav class="ds-footer-col" aria-label="Resources"><h2>Resources</h2><ul><li><a href="../viewer.html">Documentation</a></li><li><a href="../blog/">Blog</a></li><li><a href="../#install">Install</a></li><li><a href="../#security">Security</a></li></ul></nav>
+      <nav class="ds-footer-col" aria-label="Community"><h2>Community</h2><ul><li><a href="https://github.com/sinhaankur/WatchTower" target="_blank" rel="noopener">GitHub</a></li><li><a href="https://github.com/sinhaankur/WatchTower/discussions" target="_blank" rel="noopener">Discussions</a></li><li><a href="https://github.com/sinhaankur/WatchTower/issues" target="_blank" rel="noopener">Issues</a></li><li><a href="https://github.com/sinhaankur/WatchTower/blob/main/LICENSE" target="_blank" rel="noopener">License</a></li></ul></nav>
     </div>
-  </section>
+    <div class="wrap">
+      <div class="ds-footer-base">
+        <p class="ds-faint" style="font-size:0.75rem">© 2026 WatchTower · Ankur Sinha. Free forever.</p>
+        <p class="ds-fine">No telemetry · No cookies · No trackers</p>
+      </div>
+    </div>
+  </footer>
 
-</main>
-
-<footer class="site-footer">
-  WatchTower — open-core (Apache 2.0 + ELv2). <a href="https://github.com/sinhaankur/WatchTower">Source on GitHub</a>.
-</footer>
-
-</div>
-<script src="../_assets/download.js" defer></script>
+  <script>
+    (function () {
+      var burger = document.getElementById('nav-burger');
+      var drawer = document.getElementById('nav-drawer');
+      if (burger && drawer) {
+        burger.addEventListener('click', function () {
+          var open = drawer.classList.toggle('open');
+          burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+        drawer.querySelectorAll('a').forEach(function (a) {
+          a.addEventListener('click', function () { drawer.classList.remove('open'); burger.setAttribute('aria-expanded', 'false'); });
+        });
+      }
+    })();
+  </script>
+  <script src="../_assets/download.js" defer></script>
 </body>
 </html>
