@@ -1090,7 +1090,7 @@ function AddReplicaModal({
               onClick={() => { setMode(m); setSelectedPeer(null); }}
               className={`flex-1 py-2 transition-colors ${
                 mode === m
-                  ? 'bg-foreground text-white'
+                  ? 'bg-slate-900 text-white'
                   : 'bg-card text-muted-foreground hover:bg-muted'
               }`}
             >

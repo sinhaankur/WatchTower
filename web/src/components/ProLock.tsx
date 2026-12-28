@@ -51,7 +51,7 @@ export function ProLock({ feature }: { feature: ProFeatureKey }) {
               href={data?.upgrade_url ?? 'https://github.com/sinhaankur/WatchTower'}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-foreground hover:bg-slate-800 text-white text-sm font-semibold transition-colors"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition-colors"
             >
               Learn about Pro
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">

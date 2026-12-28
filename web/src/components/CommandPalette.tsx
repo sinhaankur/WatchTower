@@ -203,7 +203,7 @@ export function CommandPalette() {
                       onClick={() => select(it)}
                       onMouseEnter={() => setActiveIdx(idx)}
                       className={`w-full flex items-center justify-between px-4 py-2 text-sm text-left transition-colors ${
-                        active ? 'bg-foreground text-white' : 'text-foreground/90 hover:bg-muted'
+                        active ? 'bg-slate-900 text-white' : 'text-foreground/90 hover:bg-muted'
                       }`}
                     >
                       <span className="truncate">{it.label}</span>

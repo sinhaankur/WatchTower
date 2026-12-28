@@ -2606,7 +2606,7 @@ function DomainsTab({ projectId }: { projectId: string }) {
             type="button"
             onClick={() => void addDomain()}
             disabled={adding || !newDomain.trim()}
-            className="px-3 py-1.5 rounded-md bg-foreground hover:bg-slate-800 disabled:opacity-50 text-white text-sm font-medium"
+            className="px-3 py-1.5 rounded-md bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white text-sm font-medium"
           >
             {adding ? 'Adding…' : 'Add'}
           </button>

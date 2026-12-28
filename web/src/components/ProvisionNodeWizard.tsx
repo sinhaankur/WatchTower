@@ -369,7 +369,7 @@ export function ProvisionNodeWizard({ onClose, onRegistered }: Props) {
         <button
           onClick={submit}
           disabled={!canSubmit}
-          className="px-4 py-1.5 rounded-md bg-foreground hover:bg-slate-800 text-white text-sm font-medium disabled:opacity-50"
+          className="px-4 py-1.5 rounded-md bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium disabled:opacity-50"
         >
           {submitting ? 'Launching…' : 'Launch'}
         </button>

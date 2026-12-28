@@ -513,7 +513,7 @@ const TeamManagement = () => {
                 <Button
                   onClick={() => void savePat()}
                   disabled={savingPat || offlineMode || !orgId || !patToken.trim() || !patUsername.trim()}
-                  className="w-full bg-foreground text-white hover:bg-slate-800 rounded-lg text-sm h-9 disabled:opacity-40"
+                  className="w-full bg-slate-900 text-white hover:bg-slate-800 rounded-lg text-sm h-9 disabled:opacity-40"
                 >
                   {savingPat ? 'Saving…' : 'Save Personal Access Token'}
                 </Button>

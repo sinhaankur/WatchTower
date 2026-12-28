@@ -166,7 +166,7 @@ export default function EmailCard() {
               onClick={() => applyPreset(p)}
               className={`text-xs px-3 py-1 rounded-full border transition-colors ${
                 activePreset.id === p.id
-                  ? 'border-border bg-foreground text-white'
+                  ? 'border-border bg-slate-900 text-white'
                   : 'border-border text-muted-foreground hover:border-accent/50 hover:text-foreground'
               }`}
             >
