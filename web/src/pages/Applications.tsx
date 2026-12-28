@@ -555,7 +555,7 @@ const Applications = () => {
                           target="_blank"
                           rel="noopener noreferrer"
                           title={`Live preview: ${localRunUrls[p.id]} — opens in your browser`}
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-emerald-300 bg-emerald-500/15 text-emerald-800 hover:bg-emerald-100 text-xs font-medium transition-colors max-w-[260px]"
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/25 text-xs font-medium transition-colors max-w-[260px]"
                         >
                           <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 anim-pulse-soft shrink-0" />
                           <span className="font-mono truncate">{localRunUrls[p.id].replace(/^https?:\/\//, '')}</span>

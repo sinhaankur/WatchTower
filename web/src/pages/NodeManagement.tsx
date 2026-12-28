@@ -214,9 +214,9 @@ const NodeManagement = () => {
 
         {/* Action feedback */}
         {actionSuccess && (
-          <div className="flex items-center gap-2 rounded-md border border-green-200 bg-green-50 px-4 py-3">
+          <div className="flex items-center gap-2 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-4 py-3">
             <span className="text-green-500">✓</span>
-            <p className="text-sm text-green-700">{actionSuccess}</p>
+            <p className="text-sm text-emerald-600 dark:text-emerald-400">{actionSuccess}</p>
           </div>
         )}
         {actionError && (
@@ -446,7 +446,7 @@ const NodeManagement = () => {
                             {s.label}
                           </span>
                           {node.is_primary && (
-                            <span className="text-xs px-2 py-0.5 border border-blue-200 bg-blue-500/15 text-blue-500 dark:text-blue-400 rounded-full">Primary</span>
+                            <span className="text-xs px-2 py-0.5 border border-blue-500/30 bg-blue-500/15 text-blue-500 dark:text-blue-400 rounded-full">Primary</span>
                           )}
                         </div>
 

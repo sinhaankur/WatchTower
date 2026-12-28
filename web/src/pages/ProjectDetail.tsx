@@ -1315,7 +1315,7 @@ function AutonomousModeCard({ project }: { project: Project }) {
 
   const toneClass: Record<string, string> = {
     idle:       'text-foreground/90 bg-muted border-border',
-    healthy:    'text-emerald-500 dark:text-emerald-400 bg-emerald-500/15 border-emerald-200',
+    healthy:    'text-emerald-500 dark:text-emerald-400 bg-emerald-500/15 border-emerald-500/30',
     flaky:      'text-accent bg-accent/10 border-accent/25',
     restarting: 'text-orange-500 dark:text-orange-400 bg-orange-500/10 border-orange-500/30',
     rollback:   'text-destructive bg-destructive/10 border-destructive/30',
@@ -2173,7 +2173,7 @@ function WebhooksTab({ projectId }: { projectId: string }) {
           </div>
         )}
         {showGuide && provider === 'ntfy' && (
-          <div className="rounded-lg border border-emerald-200 bg-emerald-500/15 p-3 mb-4 text-xs text-emerald-900 space-y-2">
+          <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/15 p-3 mb-4 text-xs text-emerald-600 dark:text-emerald-400 space-y-2">
             <p className="font-semibold">ntfy setup (~30 s, no account needed):</p>
             <ol className="list-decimal pl-5 space-y-1">
               <li>Install the <a href="https://ntfy.sh/" target="_blank" rel="noopener noreferrer" className="underline font-mono">ntfy</a> app (iOS/Android/desktop), or self-host your own server.</li>

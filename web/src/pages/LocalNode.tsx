@@ -496,7 +496,7 @@ export default function LocalNode() {
         )}
 
         {/* Info box — always visible */}
-        <div className="rounded-xl border border-blue-100 bg-blue-500/15 px-5 py-4 text-xs text-blue-800 space-y-1">
+        <div className="rounded-xl border border-blue-500/30 bg-blue-500/15 px-5 py-4 text-xs text-blue-600 dark:text-blue-300 space-y-1">
           <p className="font-semibold">How does this work?</p>
           <p>
             WatchTower installs a lightweight agent process that runs in the background on your PC.

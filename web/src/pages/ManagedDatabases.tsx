@@ -483,7 +483,7 @@ function ExternalDatabaseCard({ db }: { db: ExternalDatabase }) {
 
       {confirm && (
         <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-3 space-y-2">
-          <p className="text-xs text-red-900">
+          <p className="text-xs text-destructive">
             Remove <span className="font-mono">{db.name}</span>? This only forgets the connection details — it does not touch the remote database itself.
           </p>
           <div className="flex items-center gap-2">
@@ -990,10 +990,10 @@ function DatabaseCard({ db }: { db: ManagedDatabase }) {
 
       {confirmDelete && (
         <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-3 space-y-2">
-          <p className="text-xs text-red-900 font-medium">
+          <p className="text-xs text-destructive font-medium">
             Delete <span className="font-mono">{db.name}</span>?
           </p>
-          <label className="flex items-center gap-2 text-xs text-red-900">
+          <label className="flex items-center gap-2 text-xs text-destructive">
             <input
               type="checkbox"
               checked={purge}
@@ -1141,7 +1141,7 @@ function AddReplicaModal({
               ))}
             </div>
             {selectedPeer && (
-              <p className="text-xs text-muted-foreground bg-blue-500/15 border border-blue-200 rounded-md px-3 py-2">
+              <p className="text-xs text-muted-foreground bg-blue-500/15 border border-blue-500/30 rounded-md px-3 py-2">
                 After clicking "Add standby", download the compose file from the replica
                 card and run it on <span className="font-medium">{selectedPeer.hostname}</span>.
               </p>
@@ -1345,7 +1345,7 @@ function ReplicaRow({
 
       {confirm === 'remove' && (
         <div className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 space-y-2">
-          <p className="text-xs text-red-900">
+          <p className="text-xs text-destructive">
             Remove <span className="font-mono">{replica.name}</span>? This stops the standby pod and drops the replication slot on the primary. Primary data is untouched.
           </p>
           <div className="flex items-center gap-2">
@@ -1573,7 +1573,7 @@ function BackupRow({
       )}
       {confirm === 'delete' && (
         <div className="mt-2 rounded-md border border-destructive/30 bg-destructive/10 px-2 py-1.5 flex items-center gap-2 flex-wrap">
-          <p className="text-xs text-red-900 flex-1 min-w-0">Delete this backup file?</p>
+          <p className="text-xs text-destructive flex-1 min-w-0">Delete this backup file?</p>
           <button
             onClick={() => {
               setError(null);
@@ -2250,7 +2250,7 @@ function CredentialsModal({
         <div
           className={`mt-4 rounded-lg border px-3 py-2 text-xs ${
             testResult.ok
-              ? 'border-emerald-200 bg-emerald-500/15 text-emerald-500 dark:text-emerald-400'
+              ? 'border-emerald-500/30 bg-emerald-500/15 text-emerald-500 dark:text-emerald-400'
               : 'border-destructive/30 bg-destructive/10 text-destructive'
           }`}
         >

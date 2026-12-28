@@ -45,11 +45,11 @@ type DetailResponse = {
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
 const STATUS_COLOR: Record<string, string> = {
-  live:        'bg-emerald-500/15 text-emerald-500 dark:text-emerald-400 border-emerald-200',
-  success:     'bg-emerald-500/15 text-emerald-500 dark:text-emerald-400 border-emerald-200',
-  building:    'bg-blue-500/15 text-blue-500 dark:text-blue-400 border-blue-200',
+  live:        'bg-emerald-500/15 text-emerald-500 dark:text-emerald-400 border-emerald-500/30',
+  success:     'bg-emerald-500/15 text-emerald-500 dark:text-emerald-400 border-emerald-500/30',
+  building:    'bg-blue-500/15 text-blue-500 dark:text-blue-400 border-blue-500/30',
   deploying:   'bg-indigo-500/15 text-indigo-500 dark:text-indigo-400 border-indigo-500/30',
-  running:     'bg-blue-500/15 text-blue-500 dark:text-blue-400 border-blue-200',
+  running:     'bg-blue-500/15 text-blue-500 dark:text-blue-400 border-blue-500/30',
   pending:     'bg-amber-500/15 text-accent border-accent/25',
   failed:      'bg-red-500/15 text-destructive border-destructive/30',
   cancelled:   'bg-muted text-muted-foreground border-border',

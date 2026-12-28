@@ -690,7 +690,7 @@ const SetupWizard = () => {
                     <div className="flex-1">
                       <div className="flex items-center gap-2">
                         <p className="font-semibold text-sm text-foreground">This machine (Podman)</p>
-                        <span className="text-xs uppercase tracking-wider px-1.5 py-0.5 rounded bg-emerald-200 text-emerald-900 font-bold">
+                        <span className="text-xs uppercase tracking-wider px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 font-bold">
                           Recommended for trying it out
                         </span>
                       </div>
