@@ -2479,6 +2479,44 @@ async def list_org_nodes(
     return nodes
 
 
+@router.get("/orgs/{org_id}/nodes/geo")
+async def list_org_nodes_geo(
+    org_id: UUID,
+    db: Session = Depends(get_db),
+    current_user: dict = Depends(util.get_current_user),
+):
+    """Approximate locations for the org's nodes — for the fleet globe.
+
+    Best-effort, keyless, truthful (see watchtower/geoip.py):
+      * A node whose host is a public IP/hostname resolves to a coarse,
+        city-level estimate (``located: true``).
+      * A node on a private / Tailscale / loopback address has no public
+        geolocation → ``located: false``, ``lat/lon: null``. The UI shows these
+        as "location unknown" rather than inventing a position.
+
+    Nothing is stored off-box; this is an estimate, surfaced as one.
+    """
+    from watchtower import geoip
+
+    _ensure_user_org_member(db, current_user)
+    nodes = db.query(OrgNode).filter(OrgNode.org_id == org_id).all()
+
+    out = []
+    for node in nodes:
+        loc = geoip.locate(node.host or "")
+        out.append({
+            "id": str(node.id),
+            "name": node.name,
+            "status": node.status.value if hasattr(node.status, "value") else node.status,
+            "located": loc is not None,
+            "lat": loc["lat"] if loc else None,
+            "lon": loc["lon"] if loc else None,
+            "city": loc.get("city") if loc else None,
+            "country": loc.get("country") if loc else None,
+        })
+    return {"nodes": out, "note": "Approximate city-level estimate from each node's public IP. Private/Tailscale nodes show as location unknown."}
+
+
 @router.post("/orgs/{org_id}/nodes", response_model=schemas.OrgNodeResponse, status_code=status.HTTP_201_CREATED)
 async def add_org_node(
     org_id: UUID,
