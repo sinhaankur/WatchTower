@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import apiClient from '@/lib/api';
+import { InfoBox } from '@/components/ui/info-box';
 
 /**
  * FirstRun — the one-screen "get your first site live" flow.
@@ -249,11 +250,7 @@ export default function FirstRun() {
             )}
           </div>
 
-          {error && (
-            <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
-              {error}
-            </div>
-          )}
+          {error && <InfoBox tone="error">{error}</InfoBox>}
 
           {/* Primary CTA */}
           <button
