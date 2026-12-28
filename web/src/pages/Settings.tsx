@@ -869,7 +869,7 @@ function StorageCard() {
           <button
             onClick={() => void clear()}
             disabled={clearing || nothingToClear}
-            className="w-full rounded-lg bg-foreground hover:bg-slate-800 text-white text-sm font-semibold py-2 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+            className="w-full rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold py-2 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
           >
             {clearing ? 'Clearing…' : nothingToClear ? 'Nothing to clear' : 'Clear build cache'}
           </button>

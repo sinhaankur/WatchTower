@@ -457,7 +457,7 @@ function LiveLogPanel({ name }: { name: string }) {
       <pre
         ref={preRef}
         onScroll={onScroll}
-        className="text-xs font-mono bg-foreground text-slate-100 p-3 max-h-72 overflow-auto whitespace-pre-wrap"
+        className="text-xs font-mono bg-slate-900 text-slate-100 p-3 max-h-72 overflow-auto whitespace-pre-wrap"
       >
         {error
           ? `⚠ ${error}`

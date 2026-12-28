@@ -521,7 +521,7 @@ const Login = () => {
                   </Button>
                   <Button
                     onClick={() => navigate('/', { replace: true })}
-                    className="rounded-lg bg-foreground hover:bg-slate-800 text-white"
+                    className="rounded-lg bg-slate-900 hover:bg-slate-800 text-white"
                   >
                     Continue to Dashboard
                   </Button>
@@ -645,7 +645,7 @@ const Login = () => {
                       href={deviceFlow.verification_uri_complete || deviceFlow.verification_uri}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex-1 text-center text-xs bg-foreground hover:bg-slate-800 text-white rounded-md px-3 py-2"
+                      className="flex-1 text-center text-xs bg-slate-900 hover:bg-slate-800 text-white rounded-md px-3 py-2"
                     >
                       Reopen GitHub
                     </a>
@@ -684,7 +684,7 @@ const Login = () => {
                     disabled={loading}
                     className={`w-full rounded-lg gap-2 py-6 text-base font-semibold flex items-center justify-center ${
                       (oauthReady || deviceFlowReady)
-                        ? 'bg-foreground hover:bg-slate-800 text-white'
+                        ? 'bg-slate-900 hover:bg-slate-800 text-white'
                         : 'bg-muted text-foreground/90 hover:bg-border border border-border'
                     }`}
                     title={
@@ -715,7 +715,7 @@ const Login = () => {
                     <Button
                       onClick={() => void loginWithOidc()}
                       disabled={loading}
-                      className="w-full rounded-lg gap-2 py-6 text-base font-semibold flex items-center justify-center bg-foreground hover:bg-slate-800 text-white"
+                      className="w-full rounded-lg gap-2 py-6 text-base font-semibold flex items-center justify-center bg-slate-900 hover:bg-slate-800 text-white"
                     >
                       <span className="inline-flex items-center gap-2">
                         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
