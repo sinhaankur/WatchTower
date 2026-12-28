@@ -37,7 +37,7 @@ pydantic-settings==2.15.0
 python-dotenv==1.2.4
 
 # Database
-sqlalchemy==2.0.58
+sqlalchemy==2.0.59
 # Range, not an exact pin: 2.9.13's aarch64 wheels need manylinux_2_27+, but
 # the linux-arm64 cross-build targets an older glibc (manylinux2014) whose
 # newest wheel is 2.9.11 — ==2.9.13 broke the arm64 bundle. (See requirements.txt;
