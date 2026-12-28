@@ -172,13 +172,16 @@ function InstallBlock({ cmds }: { cmds: string[] }) {
     setTimeout(() => setCopied(false), 1800);
   };
   return (
-    <div className="mt-3 rounded-lg bg-foreground p-3 text-xs font-mono text-slate-200 relative">
+    // Explicit dark terminal bg (NOT bg-foreground — that's near-white in dark
+    // mode, which made the box look empty with its light text invisible). Smooth
+    // reveal instead of a hard pop.
+    <div className="mt-3 rounded-lg bg-slate-900 border border-slate-800 p-3 pr-16 text-xs font-mono text-slate-200 relative overflow-x-auto anim-fade-in-up motion-reduce:animate-none">
       {cmds.map((c, i) => (
-        <div key={i} className="leading-relaxed">{c}</div>
+        <div key={i} className="leading-relaxed whitespace-pre">{c}</div>
       ))}
       <button
         onClick={() => void copy()}
-        className="absolute top-2 right-2 text-xs px-2 py-0.5 rounded bg-slate-700 hover:bg-slate-600 text-muted-foreground transition-colors"
+        className="absolute top-2 right-2 text-xs px-2 py-0.5 rounded bg-slate-700 hover:bg-slate-600 text-slate-100 transition-colors"
       >
         {copied ? 'Copied!' : 'Copy'}
       </button>
@@ -325,7 +328,7 @@ function ServiceControls({ service, running, enabled, supportedActions, onDone }
         </p>
       )}
       {errorDetail?.command && errorDetail.needs_terminal && (
-        <div className="mt-1 rounded-lg bg-foreground px-3 py-2 text-xs font-mono text-slate-200 flex items-center gap-2 overflow-hidden">
+        <div className="mt-1 rounded-lg bg-slate-900 border border-slate-800 px-3 py-2 text-xs font-mono text-slate-200 flex items-center gap-2 overflow-hidden">
           <span className="text-muted-foreground shrink-0">$</span>
           <span className="truncate flex-1" title={errorDetail.command}>{errorDetail.command}</span>
           <button
@@ -814,7 +817,7 @@ function WatchtowerConfigCard() {
         <button
           onClick={() => void save()}
           disabled={!dirty || saving}
-          className="px-3 py-1.5 rounded-lg text-xs font-medium border bg-foreground text-white border-border hover:bg-slate-800 disabled:opacity-50 disabled:cursor-not-allowed"
+          className="px-3 py-1.5 rounded-lg text-xs font-medium border bg-slate-900 text-white border-slate-700 hover:bg-slate-800 disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {saving ? 'Saving…' : 'Save settings'}
         </button>
@@ -1151,7 +1154,7 @@ function CloudProviderSection() {
           <button
             type="button"
             onClick={() => { setShowForm(true); setError(''); }}
-            className="px-3 py-1.5 rounded-lg bg-foreground hover:bg-slate-800 text-white text-xs font-medium"
+            className="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium"
           >
             + Connect a cloud provider
           </button>
@@ -1167,9 +1170,9 @@ function CloudProviderSection() {
                     key={p}
                     type="button"
                     onClick={() => setProvider(p)}
-                    className={`px-3 py-1.5 rounded-md text-xs font-medium border ${
+                    className={`px-3 py-1.5 rounded-md text-xs font-medium border transition-colors ${
                       provider === p
-                        ? 'bg-foreground text-white border-slate-900'
+                        ? 'bg-primary text-primary-foreground border-primary'
                         : 'bg-card text-foreground/90 border-border hover:bg-muted'
                     }`}
                   >

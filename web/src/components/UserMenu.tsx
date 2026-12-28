@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useMe } from '@/hooks/queries';
+import { cleanIdentityName } from '@/lib/utils';
 
 // Detect Electron at module-load. We don't need reactive Electron-mode —
 // the renderer process is either running inside Electron for its whole
@@ -88,8 +89,11 @@ export function UserMenu({ rail }: Props) {
     );
   }
 
+  // Normalize the stored name (legacy "WatchTower Developer" → "Local admin")
+  // so the sidebar matches the tray and never shows the stale placeholder.
+  const displayName = cleanIdentityName(me?.name);
   // Initials for the placeholder avatar — single letter, uppercase.
-  const initial = (me?.name ?? me?.email ?? '?').slice(0, 1).toUpperCase();
+  const initial = (displayName ?? me?.email ?? '?').slice(0, 1).toUpperCase();
   const avatarNode = me?.avatar_url ? (
     <img
       src={me.avatar_url}
@@ -159,7 +163,7 @@ export function UserMenu({ rail }: Props) {
             <div className="min-w-0 flex-1">
               <p className="text-xs font-medium text-foreground truncate flex items-center gap-1" title={me?.email ?? ''}>
                 <span className="truncate">
-                  {me?.name ?? me?.email ?? (me?.is_guest ? 'Guest' : 'Signed in')}
+                  {displayName ?? me?.email ?? (me?.is_guest ? 'Guest' : 'Signed in')}
                 </span>
                 {me?.is_github_authenticated && (
                   <svg viewBox="0 0 16 16" width="11" height="11" fill="currentColor" className="shrink-0 text-foreground/90" aria-label="Signed in with GitHub">
@@ -213,6 +217,8 @@ type DropdownPanelProps = {
 };
 
 function DropdownPanel({ me, onSignOut, onClose, anchor }: DropdownPanelProps) {
+  // Normalize the legacy "WatchTower Developer" placeholder (see cleanIdentityName).
+  const displayName = cleanIdentityName(me?.name);
   // live reflection of the current theme for the toggle's label/icon
   const [isDark, setIsDark] = useState(
     typeof document !== 'undefined' && document.documentElement.classList.contains('dark'),
@@ -240,12 +246,12 @@ function DropdownPanel({ me, onSignOut, onClose, anchor }: DropdownPanelProps) {
             <img src={me.avatar_url} alt="" className="w-9 h-9 rounded-full border border-border" />
           ) : (
             <div className="w-9 h-9 rounded-full bg-muted text-muted-foreground text-sm font-semibold flex items-center justify-center uppercase">
-              {(me?.name ?? me?.email ?? '?').slice(0, 1)}
+              {(displayName ?? me?.email ?? '?').slice(0, 1)}
             </div>
           )}
           <div className="min-w-0 flex-1">
             <p className="text-xs font-semibold text-foreground truncate">
-              {me?.name ?? me?.email ?? 'Signed in'}
+              {displayName ?? me?.email ?? 'Signed in'}
             </p>
             {me?.email && me?.name && (
               <p className="text-xs text-muted-foreground truncate" title={me.email}>{me.email}</p>
