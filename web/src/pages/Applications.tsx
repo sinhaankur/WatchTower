@@ -449,7 +449,7 @@ const Applications = () => {
               return (
                 <div
                   key={p.id}
-                  className={`rounded-xl border bg-card transition-colors shadow-sm overflow-hidden ${
+                  className={`rounded-xl border bg-card shadow-sm overflow-hidden transition-[border-color,box-shadow] duration-fast ease-out-soft hover:shadow-retro-hover motion-reduce:transition-none ${
                     isFailed
                       ? 'border-destructive/30 hover:border-destructive/50'
                       : 'border-border hover:border-accent/40'
