@@ -480,7 +480,7 @@ function WatchdogCard({ podmanInstalled }: { podmanInstalled: boolean }) {
       <div className="flex items-start justify-between gap-4">
         <div className="flex items-start gap-3 min-w-0 flex-1">
           <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-xl shrink-0 border ${
-            enabled ? 'bg-emerald-500/15 border-emerald-200' : 'bg-accent/10 border-accent/25'
+            enabled ? 'bg-emerald-500/15 border-emerald-500/30' : 'bg-accent/10 border-accent/25'
           }`}>
             🛡️
           </div>
@@ -537,7 +537,7 @@ function WatchdogCard({ podmanInstalled }: { podmanInstalled: boolean }) {
       </div>
 
       {enabled && (
-        <div className="mt-3 pt-3 border-t border-emerald-200">
+        <div className="mt-3 pt-3 border-t border-emerald-500/30">
           <p className="text-xs text-emerald-500 dark:text-emerald-400 font-medium">
             ✓ Watchdog is active — Podman will auto-restart your containers after any reboot or crash.
           </p>
@@ -616,7 +616,7 @@ function WatchTowerServiceCard() {
       <div className="flex items-start justify-between gap-4">
         <div className="flex items-start gap-3 min-w-0 flex-1">
           <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-xl shrink-0 border ${
-            enabled ? 'bg-emerald-500/15 border-emerald-200' : 'bg-muted border-border'
+            enabled ? 'bg-emerald-500/15 border-emerald-500/30' : 'bg-muted border-border'
           }`}>🛡️</div>
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
@@ -1741,7 +1741,7 @@ const Integrations = () => {
         <McpSection />
 
         {/* How they work together */}
-        <section className="rounded-xl border border-blue-200 bg-blue-500/15 p-5">
+        <section className="rounded-xl border border-blue-500/30 bg-blue-500/15 p-5">
           <h2 className="text-sm font-semibold text-foreground mb-2">How these work together</h2>
           <div className="space-y-2">
             {[

@@ -144,7 +144,7 @@ function ServiceCard({ svc, connected }: { svc: ServiceDef; connected: boolean }
           </Link>
         ) : running ? (
           <>
-            <span className="text-xs px-1.5 py-0.5 rounded border text-emerald-500 dark:text-emerald-400 bg-emerald-500/15 border-emerald-200">Running</span>
+            <span className="text-xs px-1.5 py-0.5 rounded border text-emerald-500 dark:text-emerald-400 bg-emerald-500/15 border-emerald-500/30">Running</span>
             {svc.openPort && (
               <a
                 href={`http://localhost:${svc.openPort}`}

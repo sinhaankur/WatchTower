@@ -313,9 +313,9 @@ const TeamManagement = () => {
       <main className="px-8 py-6 space-y-6 max-w-4xl">
 
         {context?.installation?.owner_mode_enabled && (
-          <div className="rounded-md border border-blue-200 bg-blue-500/15 px-4 py-3">
-            <p className="text-sm font-medium text-blue-900">Installation ownership is enabled</p>
-            <p className="text-xs text-blue-800 mt-1">
+          <div className="rounded-md border border-blue-500/30 bg-blue-500/15 px-4 py-3">
+            <p className="text-sm font-medium text-blue-600 dark:text-blue-300">Installation ownership is enabled</p>
+            <p className="text-xs text-blue-600 dark:text-blue-300 mt-1">
               {context.installation.is_owner
                 ? 'You are the installation owner. You control node governance and GitHub application connectivity.'
                 : `This installation is owned by ${context.installation.owner_login || 'another user'}. Node and team access must be granted by owner/admin.`}
@@ -334,9 +334,9 @@ const TeamManagement = () => {
         )}
 
         {actionSuccess && (
-          <div className="flex items-center gap-2 border border-green-200 bg-green-50 rounded-md px-4 py-3">
+          <div className="flex items-center gap-2 border border-emerald-500/30 bg-emerald-500/10 rounded-md px-4 py-3">
             <span className="text-green-500">✓</span>
-            <p className="text-sm text-green-700">{actionSuccess}</p>
+            <p className="text-sm text-emerald-600 dark:text-emerald-400">{actionSuccess}</p>
           </div>
         )}
 
@@ -349,10 +349,10 @@ const TeamManagement = () => {
 
         {lastInvite && (
           <div className={`border rounded-md px-4 py-3 space-y-2 ${
-            lastInvite.emailSent ? 'border-green-200 bg-green-50' : 'border-accent/25 bg-accent/10'
+            lastInvite.emailSent ? 'border-emerald-500/30 bg-emerald-500/10' : 'border-accent/25 bg-accent/10'
           }`}>
             {lastInvite.emailSent ? (
-              <p className="text-sm text-green-900">
+              <p className="text-sm text-emerald-600 dark:text-emerald-400">
                 <span className="font-medium">Invitation emailed to {lastInvite.email}.</span>{' '}
                 They can also use this link:
               </p>
@@ -432,8 +432,8 @@ const TeamManagement = () => {
             </CardHeader>
             <CardContent className="space-y-3">
               {context?.github_connection?.connected ? (
-                <div className="rounded-md border border-emerald-200 bg-emerald-500/15 px-3 py-2">
-                  <p className="text-xs font-medium text-emerald-800">
+                <div className="rounded-md border border-emerald-500/30 bg-emerald-500/15 px-3 py-2">
+                  <p className="text-xs font-medium text-emerald-600 dark:text-emerald-400">
                     Connected as @{context.github_connection.github_username || 'github-user'}
                   </p>
                   <p className="text-xs text-emerald-500 dark:text-emerald-400 mt-0.5">
@@ -583,7 +583,7 @@ const TeamManagement = () => {
                       <div className="flex items-center gap-2 flex-wrap">
                         <p className="text-sm font-semibold text-foreground truncate" title={member.email}>{member.email}</p>
                         {isCurrentUser && (
-                          <span className="text-xs px-1.5 py-0.5 rounded border border-blue-200 bg-blue-500/15 text-blue-500 dark:text-blue-400 shrink-0">You</span>
+                          <span className="text-xs px-1.5 py-0.5 rounded border border-blue-500/30 bg-blue-500/15 text-blue-500 dark:text-blue-400 shrink-0">You</span>
                         )}
                       </div>
                       <div className="flex items-center gap-2 mt-1.5 flex-wrap">
