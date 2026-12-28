@@ -9,6 +9,7 @@ import { Plus, Github } from 'lucide-react';
 import UseThisPcCard from '@/components/UseThisPcCard';
 import DiscoverNodesCard from '@/components/DiscoverNodesCard';
 import NetworkMap from '@/components/NetworkMap';
+import FleetGlobe from '@/components/FleetGlobe';
 import GuidedSshSetup from '@/components/GuidedSshSetup';
 import { Label } from '@/components/ui/label';
 import { StatusPill, nodeStatusTone } from '@/components/ui/status-pill';
@@ -475,6 +476,11 @@ const Servers = () => {
               Only when there's something to draw; the zero-state below
               already teaches the first step. */}
           {nodes.length > 0 && <NetworkMap nodes={nodes} />}
+
+          {/* Your fleet on a globe — machines at their real approximate
+              locations (keyless geoip; private/Tailscale nodes shown as
+              location-unknown). */}
+          {nodes.length > 0 && orgId && <FleetGlobe orgId={orgId} />}
 
           {nodes.length === 0 && !loading && (
             <div className="border border-dashed border-border rounded-xl px-6">
