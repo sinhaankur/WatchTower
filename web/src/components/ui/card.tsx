@@ -16,6 +16,11 @@ const cardVariants = cva('bg-card text-card-foreground', {
     variant: {
       retro: 'rounded-lg border border-border shadow-retro',
       flat: 'rounded-lg border border-border-soft',
+      // Opt-in for clickable cards: a calm hover lift (border warms, shadow
+      // grows, 1px rise) so a card that DOES something signals it. Press dips
+      // back on :active. Use on cards wrapped in a link/button.
+      interactive:
+        'rounded-lg border border-border shadow-retro transition-[transform,box-shadow,border-color] duration-fast ease-out-soft cursor-pointer hover:-translate-y-0.5 hover:shadow-retro-hover hover:border-accent/40 active:translate-y-0 active:shadow-retro motion-reduce:transition-none motion-reduce:hover:translate-y-0',
     },
   },
   defaultVariants: {

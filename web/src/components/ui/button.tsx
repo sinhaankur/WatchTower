@@ -16,7 +16,11 @@ import { cn } from '@/lib/utils';
  * preserved for drop-in compatibility with existing call sites.
  */
 const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-semibold ring-offset-background transition-[transform,box-shadow,background-color,border-color] duration-fast ease-out-soft select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0',
+  // Tactile by default: a hover lift (per-variant shadow), then a subtle press
+  // on :active — the button dips 1px and drops its shadow, so a click feels
+  // physical (the Tailscale/Linear micro-feel). active:duration-75 makes the
+  // press snappier than the hover ease. Honors reduced-motion via the token.
+  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-semibold ring-offset-background transition-[transform,box-shadow,background-color,border-color] duration-fast ease-out-soft select-none active:translate-y-px active:shadow-none active:duration-75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 motion-reduce:transition-none motion-reduce:active:translate-y-0 [&_svg]:size-4 [&_svg]:shrink-0',
   {
     variants: {
       variant: {
