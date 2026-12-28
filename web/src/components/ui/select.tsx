@@ -14,7 +14,8 @@ const SelectTrigger = React.forwardRef<
   <SelectPrimitive.Trigger
     ref={ref}
     className={cn(
-      "flex h-10 w-full items-center justify-between rounded-md border border-input bg-card px-3 py-2 text-sm text-foreground ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-1 focus:border-ring disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1",
+      // Matches the Input's tactility: eased focus border/ring + a hover warm.
+      "flex h-10 w-full items-center justify-between rounded-md border border-input bg-card px-3 py-2 text-sm text-foreground ring-offset-background transition-[border-color,box-shadow] duration-fast ease-out-soft placeholder:text-muted-foreground hover:border-ring/60 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-1 focus:border-ring disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none [&>span]:line-clamp-1",
       className
     )}
     {...props}

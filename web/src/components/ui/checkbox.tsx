@@ -9,7 +9,9 @@ const Checkbox = React.forwardRef<
     type="checkbox"
     ref={ref}
     className={cn(
-      "h-4 w-4 rounded border border-primary ring-offset-background cursor-pointer",
+      // Add the focus ring (was missing — a keyboard-nav gap) and ease the
+      // color change so the check feels responsive, not instant.
+      "h-4 w-4 rounded border border-primary ring-offset-background cursor-pointer transition-colors duration-fast ease-out-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 motion-reduce:transition-none",
       className
     )}
     {...props}
