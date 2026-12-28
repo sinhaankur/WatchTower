@@ -12,17 +12,20 @@
    styles inherit the new look without touching every rule. */
 
 :root {
-  --wt-bg: #fffdf8;
-  --wt-panel: #ffffff;
-  --wt-panel-soft: #fdfbf4;
-  --wt-border: #ece5d6;        /* soft warm line (was near-black) */
-  --wt-border-soft: #f1ece0;
-  --wt-text: #0f172a;
-  --wt-text-dim: #5c6472;
-  --wt-accent: #b91c1c;        /* brand red */
-  --wt-accent-strong: #7f1d1d;
-  --wt-accent-soft: #fde68a;   /* brand yellow */
-  --wt-radius: 14px;
+  /* Dark, premium/technical — matches the landing + features pages so the
+     whole site reads as one surface (was a warm-white theme that jarred against
+     the dark landing). Same variable names → every sub-page flips at once. */
+  --wt-bg: #0b1120;            /* deep slate base */
+  --wt-panel: #111a2e;         /* raised surface (cards) */
+  --wt-panel-soft: #0f1728;    /* a touch under panel */
+  --wt-border: #22304d;        /* hairline on dark */
+  --wt-border-soft: #1a2639;
+  --wt-text: #f1f5f9;          /* primary text */
+  --wt-text-dim: #9fb0cc;      /* secondary text */
+  --wt-accent: #ef4444;        /* brand red, brighter for dark */
+  --wt-accent-strong: #dc2626;
+  --wt-accent-soft: #fcd34d;   /* brand yellow, brighter for dark */
+  --wt-radius: 16px;
   --wt-ease: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -61,7 +64,7 @@ pre code { background: none; border: none; padding: 0; }
   align-items: center;
   gap: 18px;
   padding: 14px 24px;
-  background: rgba(255, 253, 248, 0.88);
+  background: rgba(11, 17, 32, 0.82);
   backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--wt-border);
 }
