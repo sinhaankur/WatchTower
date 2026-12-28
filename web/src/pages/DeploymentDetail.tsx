@@ -45,13 +45,13 @@ type DetailResponse = {
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
 const STATUS_COLOR: Record<string, string> = {
-  live:        'bg-emerald-100 text-emerald-500 dark:text-emerald-400 border-emerald-200',
-  success:     'bg-emerald-100 text-emerald-500 dark:text-emerald-400 border-emerald-200',
-  building:    'bg-blue-100 text-blue-500 dark:text-blue-400 border-blue-200',
+  live:        'bg-emerald-500/15 text-emerald-500 dark:text-emerald-400 border-emerald-200',
+  success:     'bg-emerald-500/15 text-emerald-500 dark:text-emerald-400 border-emerald-200',
+  building:    'bg-blue-500/15 text-blue-500 dark:text-blue-400 border-blue-200',
   deploying:   'bg-indigo-500/15 text-indigo-500 dark:text-indigo-400 border-indigo-500/30',
-  running:     'bg-blue-100 text-blue-500 dark:text-blue-400 border-blue-200',
-  pending:     'bg-amber-100 text-accent border-accent/25',
-  failed:      'bg-red-100 text-destructive border-destructive/30',
+  running:     'bg-blue-500/15 text-blue-500 dark:text-blue-400 border-blue-200',
+  pending:     'bg-amber-500/15 text-accent border-accent/25',
+  failed:      'bg-red-500/15 text-destructive border-destructive/30',
   cancelled:   'bg-muted text-muted-foreground border-border',
   rolled_back: 'bg-muted text-muted-foreground border-border',
 };
@@ -292,7 +292,7 @@ export default function DeploymentDetail() {
             </button>
             {isLive && (
               <button onClick={() => void action('rollback')} disabled={!!busy}
-                className="text-xs px-3 py-1.5 rounded-lg border border-amber-300 bg-accent/10 hover:bg-amber-100 text-accent disabled:opacity-50">
+                className="text-xs px-3 py-1.5 rounded-lg border border-amber-300 bg-accent/10 hover:bg-amber-500/15 text-accent disabled:opacity-50">
                 {busy === 'rollback' ? 'Rolling back…' : '↶ Rollback'}
               </button>
             )}

@@ -213,7 +213,7 @@ function ProviderCard({
               href={provider.url}
               target="_blank"
               rel="noreferrer"
-              className="px-2 py-1 rounded-md border border-emerald-300 bg-card text-xs text-emerald-800 hover:bg-emerald-100 transition-colors"
+              className="px-2 py-1 rounded-md border border-emerald-300 bg-card text-xs text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/15 transition-colors"
             >
               Open
             </a>

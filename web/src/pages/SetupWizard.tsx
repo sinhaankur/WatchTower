@@ -1012,7 +1012,7 @@ const SetupWizard = () => {
                                 >
                                   <div className="flex items-center gap-2">
                                     <span className="text-xs font-medium text-foreground">{repo.name}</span>
-                                    {repo.private && <span className="text-xs bg-amber-100 text-accent px-1 rounded">private</span>}
+                                    {repo.private && <span className="text-xs bg-amber-500/15 text-accent px-1 rounded">private</span>}
                                   </div>
                                   {repo.description && (
                                     <p className="text-xs text-muted-foreground truncate mt-0.5">{repo.description}</p>
