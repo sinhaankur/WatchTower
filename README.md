@@ -171,6 +171,7 @@ Two rows do the work. **Only WatchTower diagnoses and repairs a failed deploymen
 | **Roadmap** (deploy · fleet · files & photos · Pi/IoT) | [docs/ROADMAP.md](docs/ROADMAP.md) |
 | What's new | [CHANGELOG](CHANGELOG.md) · [Releases](https://github.com/sinhaankur/WatchTower/releases) |
 | Quick reference | [docs/QUICK_REFERENCE.md](docs/QUICK_REFERENCE.md) |
+| API — Postman pack (import & call the REST API) | [docs/postman/](docs/postman/README.md) |
 | Container auto-update service (config + troubleshooting) | [docs/CONTAINER_UPDATE_SERVICE.md](docs/CONTAINER_UPDATE_SERVICE.md) |
 | Fast & uninterrupted serving (CDN · blue-green · mesh) | [docs/FAST_UNINTERRUPTED_CDN.md](docs/FAST_UNINTERRUPTED_CDN.md) · [docs/CDN_STRATEGY.md](docs/CDN_STRATEGY.md) |
 | Tiny local LLMs for self-heal analysis | [docs/TINY_LLM_GUIDE.md](docs/TINY_LLM_GUIDE.md) |
