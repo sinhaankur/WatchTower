@@ -170,9 +170,31 @@ verify_mac_dmg() {
       FAIL "  This is the 1.12.0-class bug. Block release."
     fi
   fi
+  verify_tray_icon_packaged "$dmg" "$mount_point/WatchTower.app/Contents/Resources/app.asar"
   verify_bundle_contents "$dmg" "$mount_point/WatchTower.app/Contents/Resources/python"
   verify_mac_signing "$dmg" "$mount_point/WatchTower.app"
   hdiutil detach "$mount_point" 2>/dev/null || true
+}
+
+# The menu-bar tray icon must be PACKAGED inside app.asar. main.js reads it at
+# build/icons/trayTemplate.png; if the electron-builder "files" glob doesn't pack
+# build/icons, createTray() falls back to nativeImage.createEmpty() and the app
+# runs with an INVISIBLE menu-bar icon — the only visible surface is gone.
+# (Shipped once: the "files" array listed main/preload/splash but not build/icons.)
+verify_tray_icon_packaged() {
+  local label="$1" asar="$2"
+  if [ ! -f "$asar" ]; then
+    WARN "$label: no app.asar at $asar — skipping tray-icon check"
+    return 0
+  fi
+  # `npx asar list` is the portable way to inspect the archive; grep for the icon.
+  if npx --yes @electron/asar list "$asar" 2>/dev/null | grep -q 'build/icons/trayTemplate.png'; then
+    PASS "$label: tray icon is packaged in app.asar (menu-bar icon will render)"
+  else
+    FAIL "$label: build/icons/trayTemplate.png is MISSING from app.asar"
+    FAIL "  → createTray() will fall back to an empty image = INVISIBLE menu-bar icon."
+    FAIL "  → add \"build/icons/**\" to desktop/package.json build.files. Block release."
+  fi
 }
 
 # Code-signing state. The meaningful boundary is IDENTITY, not seal validity:
